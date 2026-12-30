@@ -1,12 +1,14 @@
+import {photoOK,methods,ingredientNames} from './recipe-film.js'
+import {fitPhoto} from './dish-photo.js'
 import {canonical} from './chef.js'
 import {currencies,money,sendOrder,uid} from './model.js'
 
 // Only this small public projection may be given to the guest assistant or a QR.
 export const visibleDishes=a=>a.menu.filter(d=>d.availability!=='Hidden')
 export function publicMenu(a){
- const stock=new Map(a.stock.map(s=>[s.id,s.name]))
  return {name:a.name,currency:a.currency,items:visibleDishes(a).map(m=>({
-  name:m.name,price:m.price,ingredients:m.recipe.map(r=>stock.get(r.id)),info:m.guestInfo||'',sold:m.availability==='Sold out'
+  ...(m.photo?{photo:m.photo,...(m.method?{method:m.method}:{})}:{}),
+  name:m.name,price:m.price,ingredients:ingredientNames(m,a.stock),info:m.guestInfo||'',sold:m.availability==='Sold out'
  }))}
 }
 const quantities=['one एक એક','two दो બે','three तीन ત્રણ','four चार ચાર','five पांच पाँच પાંચ','six छह छ છ','seven सात સાત','eight आठ આઠ','nine नौ નવ','ten दस દસ','eleven ग्यारह અગિયાર','twelve बारह બાર']
@@ -132,10 +134,35 @@ export async function makeInvite(a,table,now=Date.now(),sample=false){
  ensure(menu.items.length&&menu.items.length<=250,'Use a tablet for this menu.')
  ensure(!a.orders.some(o=>o.label.toLowerCase()==='table '+table),'This table has an open ticket.')
  const invite={key:uid(),table,expires:now+6*3600000,revision:await revision(a)}
- const data=encoder.encode(JSON.stringify({key:invite.key,table,expires:invite.expires,menu,sample}))
- ensure(data.length<=48000,'This menu is too long for a phone link. Use the tablet.')
- const compressed=await transform(data,new CompressionStream('gzip'))
- return {invite,fragment:'#table='+encode(compressed)}
+ const photos=menu.items.map(d=>d.photo)
+ const count=photos.filter(Boolean).length
+ for(const d of menu.items)if(d.photo){d.custom=true;delete d.photo}
+ const bytes=()=>encoder.encode(JSON.stringify({key:invite.key,table,expires:invite.expires,menu,sample}))
+ async function pack(){
+  const data=bytes()
+  ensure(data.length<=48000,'This menu is too long for a phone link. Use the tablet.')
+  return '#table='+encode(await transform(data,new CompressionStream('gzip')))
+ }
+ if(!count)return {invite,fragment:await pack()}
+ const budget=Math.floor((47000-bytes().length)/count)-16
+ const compact=await pack()
+ let mini
+ if(count===1){
+  const i=photos.findIndex(Boolean)
+  const tiny=await fitPhoto(photos[i],1350)
+  if(tiny&&bytes().length<45000){
+   menu.items[i].photo=tiny
+   mini=await pack()
+   delete menu.items[i].photo
+  }
+ }
+ let included=0
+ for(let i=0;i<photos.length;i++){
+  if(!photos[i])continue
+  const thumbnail=await fitPhoto(photos[i],budget)
+  if(thumbnail){menu.items[i].photo=thumbnail;included++}
+ }
+ return {invite,fragment:await pack(),compact,mini,included,count}
 }
 export async function readInvite(fragment){
  ensure(/^#table=[\w-]{1,65000}$/.test(fragment))
@@ -146,6 +173,9 @@ export async function readInvite(fragment){
  const str=(v,n)=>typeof v==='string'&&v.length<=n
  ensure(str(menu.name,60)&&currencies.includes(menu.currency)&&Array.isArray(menu.items)&&menu.items.length&&menu.items.length<=250)
  for(const m of menu.items){
+  ensure(m.custom===undefined||m.custom===true)
+  ensure(m.photo===undefined||photoOK(m.photo))
+  ensure(m.method===undefined||methods.includes(m.method))
   ensure(str(m.name,160)&&str(m.info,240)&&typeof m.sold==='boolean'&&Number.isFinite(m.price)&&m.price>=0&&m.price<=1e15)
   ensure(Array.isArray(m.ingredients)&&m.ingredients.every(i=>str(i,160)))
  }

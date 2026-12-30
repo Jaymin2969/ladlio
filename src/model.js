@@ -1,3 +1,4 @@
+import {photoOK,methods} from './recipe-film.js'
 import {validateBook} from './finance.js'
 import Papa from 'papaparse'
 export const uid=()=>crypto.randomUUID()
@@ -139,6 +140,9 @@ export function validate(a){
    }
    if(k==='menu'){
     num(row.cost);num(row.pack)
+    if(row.extraIngredients!==undefined)ok(typeof row.extraIngredients==='string'&&row.extraIngredients.length<=160)
+    if(row.photo!==undefined)ok(photoOK(row.photo))
+    if(row.method!==undefined)ok(methods.includes(row.method))
     if(row.guestInfo!==undefined)ok(typeof row.guestInfo==='string'&&row.guestInfo.length<=240)
     if(row.availability!==undefined)ok(['Available','Sold out','Hidden'].includes(row.availability))
    }

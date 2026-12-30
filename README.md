@@ -112,3 +112,17 @@ QR and tablet menus use [original miniature-chef films](tools/brigade/) for seve
 Run `mkdir -p test-results`, then `OUT=test-results node tests/motion-browser.js http://127.0.0.1:49763/` to verify decoded motion, chapter playback, pause and reduced motion in mobile Chrome and WebKit. Use the same command with `tests/story-browser.js` for owner previews, guest language changes, preview commands and recovery after a failed download.
 
 Run `node tests/showcase-browser.js http://127.0.0.1:49763/` against the built site with OUT set to a writable screenshot directory. The test uses Chrome and Playwright WebKit.
+
+## Cooking stories from your own photos
+
+1. Open **Dish check → Manage dishes & photos → Add dish**. You can also edit a dish in Menu costing. Use a saved restaurant for lasting changes. The sample workspace resets on refresh.
+2. Enter the name and price. Link inventory ingredients with quantities, or add comma-separated public ingredient names. Only inventory quantities contribute to ingredient costs.
+3. Choose a centred photo up to 20 MB. The browser converts it to a smaller JPEG, so the original file and its metadata stay off the website. JPEG, PNG and WebP work in modern browsers. HEIC requires browser support.
+4. Review the miniature chef. Automatic uses the dish name and ingredient keywords to choose stir, brush, pour or finish. For unfamiliar recipes choose the action yourself. Save the dish. An uploaded photo takes priority over any matching sample illustration.
+5. In Dish check select the saved dish to preview it. In Table service use guest mode on the restaurant tablet for the best photo quality. Guests can watch, pause, step through the story and add the dish to their order.
+
+This feature combines the real photo with pre-rendered miniature chef movements. It does not reconstruct unseen ingredients or actual kitchen footage. Ingredient names come from the restaurant. Always verify allergy questions with staff.
+
+Photos count toward browser storage. Backup files contain saved photos. Use only images you are allowed to share. Hidden dishes stay out of the public menu. The photo link carries compressed copies in its URL fragment and may be too long for some messaging apps. QR codes and links have size limits. The sharing screen reports thumbnail coverage and whether the QR omits photos. Share the link or use the tablet when a QR lacks images. Anyone with a copied link may retain its contents.
+
+Run `OUT=test-results node tests/photo-browser.js http://127.0.0.1:49765/` with a local server serving docs, Chrome and Playwright WebKit. The test uses an isolated browser profile, a crop of the project's sample food image and a temporary restaurant. It does not send an order.

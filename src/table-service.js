@@ -46,7 +46,7 @@ export function showService({a,demo,esc,logo,go,save,begin}){
  <p>Guests can order by voice or touch in English, हिन्दी and ગુજરાતી.</p>
  <label>Table number<input inputmode="numeric" type="number" min="1" max="999" value="${first||1}" id="tableNumber"></label>
  <details><summary>Guest menu · ${menu.items.length} dishes</summary>
- <p>Guests see these names, list prices, ingredient names and notes. Leave private details out of these fields.</p>
+ <p>Guests see these names, list prices, public photos, ingredient names and notes. Leave private details out of these fields.</p>
  ${menu.items.map(d=>`<p><strong>${esc(d.name)} · ${cash(d.price)}${d.sold?' · Sold out':''}</strong><br>${esc(d.ingredients.join(', ')||'No ingredient list')} ${esc(d.info)}</p>`).join('')}</details>
  ${btn('menu','Manage menu','Utensils','text')}
  <div class="serviceModes">
@@ -149,11 +149,15 @@ export function showService({a,demo,esc,logo,go,save,begin}){
    }else if(action==='phone'){
     if(location.protocol==='file:')throw Error('Open KesarBell on GitHub Pages to share a link.')
     if(active().some(t=>t.table===table))throw Error('Revoke the previous link for this table before issuing another.')
-    const {invite,fragment}=await makeInvite(a,table,Date.now(),demo)
+    const {invite,fragment,compact,mini,included,count}=await makeInvite(a,table,Date.now(),demo)
     if(!alive||Number($('tableNumber').value)!==table)return
     const url=location.origin+location.pathname+fragment
+    const fullQR=qrImage(url)
+    const miniQR=!fullQR&&mini?qrImage(location.origin+location.pathname+mini):''
+    const smallQR=!fullQR&&!miniQR&&compact?qrImage(location.origin+location.pathname+compact):''
     update([...active(),invite])
-    area.innerHTML=`<h3>Table ${table} · one order</h3>${qrImage(url)||'<p>This menu is too long for QR. Share the link instead.</p>'}
+    area.innerHTML=`<h3>Table ${table} · one order</h3>${fullQR||miniQR||smallQR||'<p>This menu is too long for QR. Share the link instead.</p>'}
+    ${count?'<p>'+(smallQR?'QR excludes photos. ':miniQR?'QR includes a small thumbnail. ':'')+'The menu link includes '+included+' of '+count+' compressed photos. Use this tablet for full quality.</p>':''}
     <p>Scan to order on a phone. Return the guest’s order QR to this device within six hours. Revoking stops acceptance, but cannot erase a shared menu.</p>
     <label>Menu link<input id="tableURL" readonly value="${esc(url)}"></label>
     ${btn('copy','Copy link','Copy','secondary wide')}`

@@ -166,6 +166,7 @@ void tray(V wrist,int dish,float reach){
  food(0,1,0,84,15,42,0x94532c);
  food(0,-3,0,86,14,43,gold,0,.46);
  food(0,-6,0,80,13,42,coat);
+ if(dish==17)return;
  if(dish==7){
   food(0,-12,0,68,57,43,0xb79b77,0,.78);
   food(0,-12,40,72,10,9,gold);
@@ -211,8 +212,9 @@ void tray(V wrist,int dish,float reach){
  }
 }
 
+bool layer=false;
 void cook(int dish,float t){
- const bool story=dish>=8;
+ const bool story=layer?dish!=17:dish>=8;
  float time=t*tau/6,beat=sinf(time*3),sway=cosf(time*3);
  float bow=ease(3.2,3.6,t)*ease(4.2,3.6,t);
  float serve=story?0:ease(2.75,4.1,t)*ease(5.95,5.25,t);
@@ -232,6 +234,11 @@ void cook(int dish,float t){
  if(!story)tray(offer,dish,present);
  V target={322+54*beat,148+18*sway,100};
  V hand={450+24*beat,102+14*sway,64};
+ if(layer&&dish==17){
+  arm(shoulder,mix(V{452,156+18*beat,85},V{505,185+6*beat,92},serve),-1,1);
+  fprintf(stderr,"%.2f %.2f %.4f\n",offer.x-10,offer.y-14,.7f+.35f*present);
+  return;
+ }
  if(dish>=11){
   // Prep shots use the same plate and lighting as their matching service shot.
   if(dish==16){
@@ -394,10 +401,11 @@ void render(int dish,float t){
    float u=(x-236.f)/160.f;
    bg=mix(bg,{255,231,201},.17f*powf(max(0.f,wave),3)*expf(-u*u)*f*(1-f)*4);
   }
-  V value={};
+  V value={};int hits=0;
   for(int j=y*S;j<(y+1)*S;j++)for(int i=x*S;i<(x+1)*S;i++){
    Pixel p=pix[j][i];
-   if(p.z<-990){value=value+bg;continue;}
+   if(p.z<-990){if(!layer)value=value+bg;continue;}
+   hits++;
    float occlusion=0;
    for(int radius:{6,24}){
     for(int k=0;k<8;k++){
@@ -410,11 +418,19 @@ void render(int dish,float t){
    }
    value=value+p.color*(1-occlusion);
   }
-  int channel=0;for(float f:{value.x,value.y,value.z})image[y][x][channel++]=clamp(f/(S*S),0.f,255.f);
+  int channel=0;
+  for(float f:{value.x,value.y,value.z})image[y][x][channel++]=clamp(f/(layer?max(1,hits):S*S),0.f,255.f);
+  if(layer&&x>=160){fwrite(image[y][x],1,3,stdout);putchar(255*hits/(S*S));}
  }
- fwrite(image,1,sizeof image,stdout);
+ if(!layer)fwrite(image,1,sizeof image,stdout);
 }
 int main(int argc,char **argv){
+ if(argc==4){
+  layer=true;
+  int dish=atoi(argv[1]);
+  for(int i=0;i<atoi(argv[2]);i++)render(dish,atof(argv[3])+i/16.f);
+  return 0;
+ }
  if(argc<3||fread(base,1,sizeof base,stdin)!=sizeof base)return 1;
  int dish=atoi(argv[1]),frame=atoi(argv[2]);
  if(frame>=0)render(dish,frame/20.f);

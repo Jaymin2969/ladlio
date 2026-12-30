@@ -1,3 +1,5 @@
+import {ingredientNames} from './recipe-film.js'
+import {mountFilm} from './live-film.js'
 import {kitchenStory} from './kitchen-story.js'
 import {backupKey} from './storage.js'
 import {Chart,BarController,BarElement,CategoryScale,LinearScale,Tooltip} from 'chart.js'
@@ -75,6 +77,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   <button type="button" id="plateArt" data-tool="explode" aria-label="${['Dish animation','व्यंजन का एनीमेशन','વાનગીનું એનિમેશન'][['en','hi','gu'].indexOf(language())]}" aria-pressed="false">${sceneTag(dishArt(draft.name))}<span aria-hidden="true"></span></button>
   <div class="resultBottom">${t('variable')}${button('speak',t('voice'),'speak')}</div></section>
   <button type="button" id="ownerStory" class="menuSample">${pic('CookingPot',18)} ${['Preview cooking story','पकाने की झलक देखें','રસોઈની ઝલક જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowRight',17)}</button>
+  <button type="button" class="menuSample" data-tool="menu">${pic('Utensils',18)} ${['Manage dishes & photos','व्यंजन और फ़ोटो','વાનગીઓ અને ફોટા'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowRight',17)}</button>
   <a class="menuSample" href="#menu" target="_blank" rel="noopener">${pic('BookOpen',18)} ${['Explore sample menu','नमूना मेन्यू देखें','નમૂના મેનુ જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowUpRight',17)}</a>
   <section class="box comparison"><h2>${t('compare')}</h2><div id="plateCompare"></div>
   <details><summary>${t('math')}</summary><div id="plateMath"></div></details></section>
@@ -172,7 +175,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    case 'demo':case 'real':tab='dish';return workspaceAction(kind)
    case 'backup':backup();if(tab==='more')render();return
    case 'ops':return go('home')
-   case 'tables':case 'chef':case 'settings':case 'scene':case 'review':return go(kind)
+   case 'menu':case 'tables':case 'chef':case 'settings':case 'scene':case 'review':return go(kind)
    case 'fill':for(const k of closeKeys)if(!$('p-'+k).value)$('p-'+k).value=0;return displayClose()
    case 'previous':$('p-opening').value=b.closes.find(r=>r.date===shiftDate(day,-1)).counted;return displayClose()
    case 'tenders':for(const k of ['cash','card','upi']){
@@ -188,7 +191,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
     r.done=!r.done
    })
    case 'explode':{
-    const v=$('plateArt').querySelector('video')
+    const v=$('plateArt').firstElementChild
     playClip(v,v.paused)
     return
    }
@@ -246,12 +249,23 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    render()
   }
   const stage=$('plateArt')
-  let clip=stage.querySelector('video')
+  let clip=stage.firstElementChild
+  let selected
+  function choose(name){
+   const dish=a.menu.find(m=>m.name.toLowerCase()===name.trim().toLowerCase())
+   selected=dish?.photo?{...dish,ingredients:ingredientNames(dish,a.stock)}:null
+   const art=selected?-1:dishArt(name)
+   clip.onplay=clip.onpause=null;clip.pause()
+   clip.outerHTML=sceneTag(art)
+   clip=stage.firstElementChild
+   if(selected)mountFilm(clip,selected)
+   bind()
+  }
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   const story=$('ownerStory')
   let storyOpen=false,resume=false
   const setVideo=()=>playClip(clip,!motion.matches&&!storyOpen&&!document.hidden)
-  const stopStory=kitchenStory(story,()=>({art:Number(clip.dataset.art),name:$('p-name').value}),open=>{
+  const stopStory=kitchenStory(story,()=>({art:Number(clip.dataset.art),dish:selected,name:$('p-name').value}),open=>{
    storyOpen=open
    if(open){resume=!clip.paused;clip.pause()}
    else if(resume)setVideo()
@@ -264,15 +278,8 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    }
    clip.onpause();setVideo()
   }
-  bind()
-  $('p-name').onchange=e=>{
-   const art=dishArt(e.target.value)
-   if(art===Number(clip.dataset.art))return
-   clip.onplay=clip.onpause=null;clip.pause()
-   clip.outerHTML=sceneTag(art)
-   clip=stage.querySelector('video')
-   bind()
-  }
+  choose($('p-name').value)
+  $('p-name').onchange=e=>choose(e.target.value)
   motion.addEventListener('change',setVideo)
   dispose=()=>{stopStory();motion.removeEventListener('change',setVideo);clip.pause()}
  }

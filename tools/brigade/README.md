@@ -17,3 +17,9 @@ npm run build
 ```
 
 Set FFMPEG to an absolute binary path if needed. Pass fewer indexes to update individual scenes. For a quick pose review, run `POSES=14,90 node bake.mjs 0` to write sample PNGs into W. Only stills and MP4s are needed for the web build. No compiler, FFmpeg, GPU service or API key is needed on the guest device.
+
+## Photo dishes
+
+Run `W="$(mktemp -d)" node layers.mjs` from this directory with Node, Sharp and clang++ installed. The C++ layer mode exports unpremultiplied RGBA and records a tray position and scale for every service frame. The script builds five transparent WebP sprite sheets in assets/brigade and tray.json. Run `npm run build` at the project root to embed them. Normal site builds use the checked-in sheets.
+
+The browser draws the saved image, contact shadow and selected character layer at 16 frames per second. The service phase clips a detail of the same photo to the moving tray. The preparation method is selected by recipe keywords or the owner's explicit choice. This is an illustration, not a recipe simulation or video inference model. No customer photos are needed at build time.

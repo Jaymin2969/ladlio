@@ -6,7 +6,7 @@ export function dishArt(name){
  return i<0?7:i
 }
 export function menuScenes(items){
- return items.flatMap((d,index)=>d.sold?[]:[{index,art:dishArt(d.name)}])
+ return items.flatMap((d,index)=>d.sold?[]:[{index,art:d.photo?-1:d.custom?7:dishArt(d.name)}])
 }
 
 // Replaced at build time. Posters are embedded for offline / reduced motion.
@@ -17,10 +17,12 @@ export function source(art){
  return manifest[clips[art]]
 }
 export function sceneTag(art){
+ if(art===-1)return '<span class="customFilm" aria-hidden="true" data-art="-1"><canvas width="768" height="336"></canvas></span>'
  return `<video muted playsinline loop aria-hidden="true" preload="none" data-art="${art}" poster="${source(art).poster}"></video>`
 }
 export function playClip(video,on,blocked){
  if(!on){video.pause();return}
+ if(video.dataset.art==='-1'){video.play();return}
  if(!video.hasAttribute('src')||video.error)video.src=source(Number(video.dataset.art)).movie
  video.muted=true
  if(video.paused)video.play().catch(error=>{

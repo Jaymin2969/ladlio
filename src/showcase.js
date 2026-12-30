@@ -1,3 +1,4 @@
+import {mountFilm} from './live-film.js'
 import {kitchenStory} from './kitchen-story.js'
 import {icon} from './icons.js'
 import {menuScenes,playClip,sceneTag} from './motion.js'
@@ -17,14 +18,23 @@ export function showcase(host,items,cash,add,details,onWatch){
   story=document.createElement('button')
   story.className='storyLink'
   host.append(story)
-  stopStory=kitchenStory(story,()=>({art:slides[current].art,name:items[slides[current].index].name}),open=>{storyOpen=open;if(open)onWatch?.();sync()})
+  stopStory=kitchenStory(story,()=>({art:slides[current].art,dish:items[slides[current].index],name:items[slides[current].index].name}),open=>{storyOpen=open;if(open)onWatch?.();sync()})
  }
  const get=s=>host.querySelector(s),rail=get('.tastingRail'),motion=get('.motionSwitch')
  const previous=get('.backDish'),next=get('.nextDish'),order=get('.tasteAdd')
+ // Decode only the active dish and its neighbours on long menus.
+ function prepare(){
+  for(let i=Math.max(0,current-1);i<=Math.min(current+1,slides.length-1);i++){
+   const {art,index}=slides[i],el=rail.children[i]
+   if(art===-1&&!el.play)mountFilm(el,items[index])
+  }
+ }
  const active=()=>rail.children[current]
  function sync(){
+  prepare()
   const run=visible&&playing&&!storyOpen&&!document.hidden&&!host.hidden
   for(const v of rail.children){
+   if(!v.play)continue
    playClip(v,run&&v===active(),()=>{
     if(v===active()&&playing&&!storyOpen){playing=false;update()}
    })

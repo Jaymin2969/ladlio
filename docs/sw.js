@@ -1,6 +1,6 @@
 const prefix='kesarbell:'+self.registration.scope+':'
 const previousPrefix='platepulse:'+self.registration.scope+':'
-const cacheName=prefix+'PArSqjXgcgQ41V'
+const cacheName=prefix+'3QnoDdKVoHcD1L'
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)

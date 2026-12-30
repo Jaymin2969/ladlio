@@ -48,7 +48,7 @@
 .resultBottom{font-size:13px;border-top:1px solid #ffffff26;margin:0 28px;min-height:57px;color:#f2eadd}
 .resultBottom .speak{color:#ffd587;font-size:13px;flex:none}
 #plateArt{position:absolute;right:2%;top:2%;width:41%;height:75%;background:radial-gradient(ellipse 50% 10% at 50% 82%,#100804a8,transparent);cursor:grab}
-#plateArt span{color:#ffe9c8;position:absolute;right:5px;bottom:2%;display:flex;align-items:center;gap:4px;font-size:12px}
+#plateArt>span:last-child{color:#ffe9c8;position:absolute;right:5px;bottom:2%;display:flex;align-items:center;gap:4px;font-size:12px}
 #plateArt.no3d span{display:none}
 #plateArt canvas,#stage3d canvas{width:100%;height:100%;display:block;touch-action:pan-y}
 #stage3d{background:radial-gradient(#fffcf0,#f0e3ca);height:min(50vh,420px);margin:20px 0;border-radius:18px;cursor:grab;overflow:hidden}
@@ -481,10 +481,11 @@
 
 /* Dish preview and guest tasting menu */
 #plateArt{width:53%;right:0;top:0;height:74%;padding:0;cursor:pointer;background:none}
-#plateArt video{width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(0deg,transparent,#000 13%);mask-composite:intersect}
-#plateArt span{border-radius:50%;background:#211b15bb;justify-content:center;width:26px;height:26px;right:10px}
+#plateArt video,#plateArt .customFilm{width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(0deg,transparent,#000 13%);mask-composite:intersect}
+#plateArt>span:last-child{border-radius:50%;background:#211b15bb;justify-content:center;width:26px;height:26px;right:10px}
 .resultText{position:relative;z-index:1;pointer-events:none}
 .menuSample{display:flex;align-items:center;gap:10px;color:#603810;text-decoration:none;font-weight:650;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf0}
+button.menuSample[data-tool=menu]{width:100%;border:1px solid var(--line);background:#fffaef}
 .menuSample svg:last-child{margin-left:auto}
 #tasting{position:relative;overflow:hidden;border-radius:24px;background:#23170e;color:#fff8eb;margin-bottom:24px}
 .tastingRail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:768/336}
@@ -513,7 +514,7 @@
  .tastingFoot:before{height:24px}
 }
 @media(max-width:760px){
- .ppGrid a.menuSample{grid-row:2}
+ .ppGrid [data-tool=menu]{grid-row:2}
  .pp .ppResults .comparison{grid-row:4}
 }
 #tasting .storyLink{display:flex;color:#ffcf8a;width:100%;gap:10px;background:#362618;border:0;border-radius:0;min-height:50px}
@@ -541,3 +542,14 @@
 .pp .storyBook button:disabled{opacity:.45}
 .pp .storyBook h2{color:#fff9eb}
 .storyBook::backdrop{background:#150d09bc}
+.customFilm{display:block;background:#20150d;aspect-ratio:768/336}
+.customFilm canvas{display:block;width:100%;height:100%;object-fit:contain}
+#photoEditor{border:1px solid var(--line);border-radius:18px;background:#fffaf1;padding:14px;margin:12px 0;min-width:0}
+#photoEditor h3,#photoEditor p{margin:4px 0 10px}
+#photoEditor [hidden],#photoStatus:empty{display:none}
+#photoEditor .photoChooser{position:relative;display:grid;place-items:center;background:#372114;color:white;padding:12px;min-height:46px;border-radius:12px;cursor:pointer}
+#photoEditor .photoChooser:focus-within{outline:3px solid #bd6515;outline-offset:3px}
+#photoEditor .photoChooser input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#photoStatus,#filmDetails{font-size:14px;overflow-wrap:anywhere}
+#filmPreview{display:block;position:relative;width:100%;overflow:hidden;border-radius:13px;padding:0;border:none;margin:8px 0}
+#filmPreview:after{content:attr(data-state);position:absolute;bottom:7px;left:7px;background:#211409d9;color:white;border-radius:22px;padding:6px 12px;font-size:13px}

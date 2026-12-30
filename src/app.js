@@ -1,3 +1,4 @@
+import {editPhoto,photoFields} from './photo-editor.js'
 import {backupKey} from './storage.js'
 import {showService,activeTablet} from './table-service.js'
 import {publicMenu,readInvite,submitTable} from './table.js'
@@ -369,6 +370,9 @@ function editor(k,id){
   body=name('name','Dish name')+fields(amt('price','List price',''),amt('pack','Packaging per portion'))+
   amt('cost','Other food cost per portion')+hint('Use a flat cost or add ingredients below. Only include costs not already in the recipe.')+
   sel('availability','Guest menu',['Available','Sold out','Hidden'])+
+  field('extraIngredients','Public ingredients outside inventory (comma separated)',row.extraIngredients||'','text','maxlength="160"')+
+  hint('These names help animate the dish and appear on the menu. They do not change inventory or food cost.')+
+  photoFields+
   field('guestInfo','Public dish description and ingredient notes',row.guestInfo||'','text','maxlength="240"')+
   hint('Guest menus share the ingredient names below, without quantities or costs. Check names and list any missing ingredients in the notes.')+
   '<h3>Ingredients per portion</h3><div id="recipe">'+(row.recipe||[]).map(ingredientLine).join('')+'</div>'+
@@ -384,12 +388,15 @@ function editor(k,id){
  }else if(k==='expenses'){
   body=name('name','Description')+date+fields(sel('type','Category',['Rent','Utilities','Marketing','Maintenance','Insurance','Equipment','Other']),amt('amount','Amount',''))
  }
+ let readPhoto
  dialog((id?'Edit ':'Add ')+label,body,id?'Save changes':'Save '+label,data=>{
   const next=structuredClone(a)
   const item={...data,id:id||uid()}
   if(item.name&&['menu','stock'].includes(k)&&a[k].some(t=>t.name.toLowerCase()===item.name.toLowerCase()&&id!==t.id))throw Error('This name already exists.')
   if(k==='stock'&&id)item.unit=row.unit
   if(k==='menu'){
+   Object.assign(item,readPhoto())
+   if(!item.extraIngredients)delete item.extraIngredients
    item.recipe=[...modal.querySelectorAll('.recipeRow')].map(r=>({id:r.querySelector('select').value,qty:+r.querySelector('input').value}))
    if(new Set(item.recipe.map(r=>r.id)).size!==item.recipe.length)throw Error('Combine repeated ingredients into a single row.')
   }
@@ -408,6 +415,7 @@ function editor(k,id){
   }
   commit(next,'Saved '+label)
  })
+ if(k==='menu')readPhoto=editPhoto(modal,row,a.stock)
  recalc()
 }
 function remove(k,id){
@@ -668,6 +676,7 @@ function finishTicket(id,voiding){
 
 function logChange(next,kind,before,note){
  next.owner??=emptyBook()
+ if(before?.photo){before={...before};delete before.photo}
  next.owner.events.unshift({date:today(),kind,before,note:String(note).slice(0,580)})
 }
 function cancelRecord(key,id){

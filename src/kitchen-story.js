@@ -1,3 +1,5 @@
+import {mountFilm} from './live-film.js'
+import {recipeSteps} from './recipe-film.js'
 import {icon} from './icons.js'
 import {chapters,sceneTag,playClip} from './motion.js'
 
@@ -86,8 +88,8 @@ export function kitchenStory(link,selection,onOpen){
   onOpen(false)
  }
  link.onclick=()=>{
-  const {art,name}=selection()
-  steps=chapters(art)
+  const {art,name,dish}=selection()
+  steps=dish?.photo?recipeSteps(dish):chapters(art)
   if(!steps.length)return
   index=0
   clearError()
@@ -96,7 +98,8 @@ export function kitchenStory(link,selection,onOpen){
   scroll.setAttribute('aria-label',link.textContent)
   close.setAttribute('aria-label',['Close','बंद करें','બંધ કરો'][locale])
   prev.setAttribute('aria-label',['Previous','पीछे','પાછળ'][locale])
-  lens.innerHTML=steps.map(s=>sceneTag(s.art)).join('')
+  lens.innerHTML=steps.map(s=>sceneTag(dish?.photo?-1:s.art)).join('')
+  if(dish?.photo)steps.forEach((step,i)=>mountFilm(frames[i],dish,step.art))
   get('.storySteps').innerHTML='<span></span>'.repeat(steps.length)
   lens.parentNode.style.height=steps.length*100+'%'
   lens.style.height=100/steps.length+'%'
