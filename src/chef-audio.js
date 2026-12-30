@@ -1,3 +1,5 @@
+import {buildSegments,mouthAt} from '../vendor/talking-avatar/coarticulation.ts'
+import {approximate,wordShapes} from './chef-motion.js'
 import {locale} from './chef.js'
 
 // Device speech is limited to voices the browser marks as local. The optional
@@ -8,23 +10,29 @@ export function speaker(change){
  const supported=!!(Audio&&window.Worker&&window.DecompressionStream&&window.WebAssembly&&location.protocol!=='file:')
  let worker,ctx,timeout,seq=0,end=0,finished=false,utterance
  const playing=new Map()
- // Use the exact scheduled PCM window to drive the jaw, without mic capture.
- function energy(){
-  if(!playing.size)return null
-  for(const [node,at] of playing){
-   const frame=Math.floor((ctx.currentTime-at)*24000)
-   if(frame<0||frame>=node.buffer.length)continue
+ let device
+ const rest={energy:0,weights:{}}
+ function frame(){
+  if(device)return approximate(device.shapes,performance.now()-device.start)
+  if(!playing.size||ctx.state!=='running')return rest
+  const stamp=ctx.getOutputTimestamp?.()
+  const now=stamp?.performanceTime?Math.min(ctx.currentTime,stamp.contextTime+(performance.now()-stamp.performanceTime)/1000):ctx.currentTime
+  for(const [node,{at,segments,shapes}] of playing){
+   const ms=(now-at)*1000,index=Math.floor(ms*24)
+   if(index<0||index>=node.buffer.length)continue
    const samples=node.buffer.getChannelData(0)
    let power=0
-   for(let i=frame;i<Math.min(frame+720,samples.length);i+=6)power+=samples[i]*samples[i]
-   return Math.min(1,Math.sqrt(power/120)*12)
+   for(let i=index;i<Math.min(index+720,samples.length);i+=6)power+=samples[i]*samples[i]
+   const energy=Math.min(1,Math.sqrt(power/120)*12)
+   if(segments.length)return {energy,weights:mouthAt(segments,ms)}
+   return energy>.04?{energy,weights:approximate(shapes,ms).weights}:rest
   }
-  return 0
+  return rest
  }
  const voice=l=>synth?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(l)).sort((a,b)=>Number(b.lang===locale[l])-Number(a.lang===locale[l]))[0]
  synth?.getVoices()
  function stop(){
-  seq++;clearTimeout(timeout)
+  seq++;device=null;clearTimeout(timeout)
   if(utterance){utterance=null;synth?.cancel()}
   for(const node of playing.keys())try{node.stop()}catch{}
   playing.clear();end=0;finished=false
@@ -55,7 +63,9 @@ export function speaker(change){
    if(!neural){
     const u=utterance=new SpeechSynthesisUtterance(text)
     u.voice=v;u.lang=v.lang;u.rate=lang==='en'?.98:.94
-    u.onstart=()=>{if(seq===id)change('speaking')}
+    const align=i=>{if(seq===id)device={start:performance.now(),shapes:wordShapes(text.slice(i))}}
+    u.onstart=()=>{if(seq===id){align(0);change('speaking')}}
+    u.onboundary=e=>align(e.charIndex||0)
     u.onend=ended
     u.onerror=()=>{if(seq===id)fail()}
     timer();synth.speak(u)
@@ -85,7 +95,8 @@ export function speaker(change){
       if(seq===id&&finished&&!playing.size)ended()
      }
      end=Math.max(end,ctx.currentTime+(end?.012:.18))
-     playing.set(node,end)
+     const segments=buildSegments(data.events||[])
+     playing.set(node,{at:end,segments,shapes:segments.length?null:wordShapes(text)})
      node.start(end);end+=buffer.duration
      change('speaking');timer()
     }catch{fail()}
@@ -93,7 +104,7 @@ export function speaker(change){
    worker.postMessage({id,text,lang,voice:neural})
   }catch{if(seq===id)fail()}
  }
- return {play,stop,unlock,supported,energy,dispose(){stop();worker?.terminate();ctx?.close().catch(()=>{})}}
+ return {play,stop,unlock,supported,frame,dispose(){stop();worker?.terminate();ctx?.close().catch(()=>{})}}
 }
 
 export function microphone({change,transcript,answer}){

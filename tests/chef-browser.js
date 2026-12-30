@@ -23,6 +23,21 @@ try{
  p.setDefaultTimeout(12000)
  await p.addInitScript(({a,width})=>{
   if(!localStorage.getItem('ladlio.v1'))localStorage.setItem('ladlio.v1',JSON.stringify(a))
+  window.draws=0
+  const render=WebGL2RenderingContext.prototype.drawElements
+  WebGL2RenderingContext.prototype.drawElements=function(...args){
+   if(this.canvas.parentNode?.id==='chefStage')draws++
+   return render.apply(this,args)
+  }
+  window.moves=[]
+  window.Worker=class extends Worker{
+   constructor(...args){
+    super(...args)
+    this.addEventListener('message',({data})=>{
+     if(data.audio)moves.push({events:data.events||[],duration:data.audio.length/24})
+    })
+   }
+  }
   window.heard=[];window.pcm=[];window.spoken=[];window.finishedAt=0
   window.SpeechRecognition=class{
    start(){window.rec=this;window.reopened=performance.now();heard.push(this.lang);this.onstart()}
@@ -64,8 +79,31 @@ try{
  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await p.evaluate(()=>document.fonts.ready)
  assert.equal(await loc('#chefStage canvas').count(),width===320?0:1)
+ await loc('#chefStage[data-model='+(width===320?'fallback':'ready')+']').waitFor()
  assert.match(await loc('.chefProfile').innerText(),/Green Mango/)
  await screen('intro')
+ if(width<700){
+  const portrait=loc('.chefPortrait')
+  const height=(await portrait.boundingBox()).height
+  await loc('[data-chef=expand]').tap()
+  await p.waitForTimeout(340)
+  assert.ok((await portrait.boundingBox()).height>height+30)
+  await screen('large')
+  if(width===390){
+   await p.waitForFunction(()=>draws>4)
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
+   const still=await p.evaluate(()=>draws)
+   await p.waitForTimeout(350)
+   assert.equal(await p.evaluate(()=>draws),still)
+   await loc('[data-chef=rotate]').press('Enter')
+   assert.ok(await p.evaluate(()=>draws)>still)
+   await p.emulateMedia({reducedMotion:'no-preference'})
+  }else{
+   assert.match(await loc('#chefStage').evaluate(e=>getComputedStyle(e).backgroundImage.slice(0,30)),/image\/webp/)
+  }
+  await click('expand')
+ }
  await lang('gu')
  await click('mic')
  assert.equal(await p.evaluate(()=>heard.length),0)
@@ -153,11 +191,26 @@ try{
     else await loc('.chefTools button').last().click()
    }
    await p.waitForFunction(n=>pcm.length>n||document.querySelector('.chefView').dataset.status==='audioError',sent,{timeout:175000})
+   if(!i){
+    await loc('[data-chef=expand]').tap()
+    await p.waitForTimeout(820)
+    await screen('articulation')
+    assert.ok(await loc('#chefLog').evaluate(el=>el.scrollHeight-el.scrollTop-el.clientHeight<=2))
+    await click('expand')
+   }
    await p.waitForFunction(()=>['idle','audioError'].includes(document.querySelector('.chefView').dataset.status),null,{timeout:60000})
    const readings=await p.evaluate(n=>pcm.slice(n),sent)
    const duration=readings.reduce((sum,[seconds])=>sum+seconds,0)
    console.log('Streaming voice',i,readings.length,'chunks',duration,'seconds, gaps in ms',readings.slice(1).map(v=>v[2]))
    assert.ok(duration>2&&readings.length>=2&&readings.some(([,peak])=>peak>.005))
+   const tracks=await p.evaluate(n=>moves.slice(n),sent)
+   assert.equal(tracks.length,readings.length)
+   const ids=new Set(tracks.flatMap(t=>t.events.map(e=>e.id)))
+   console.log('Sound classes detected',ids.size)
+   assert.ok(ids.size>=4)
+   for(const {events,duration} of tracks)for(const [j,e] of events.entries()){
+    assert.ok(e.ms>=0&&e.ms<=duration&&(!j||e.ms>=events[j-1].ms))
+   }
    sent+=readings.length
   }
   await lang('gu')
@@ -175,7 +228,9 @@ try{
   await ask('આજે કેટલું વેચાણ થયું?')
   assert.match(await answer(),/1,190/)
   await loc('#chefVoice').selectOption('ai')
-  await p.waitForFunction(()=>pcm.length>0,{timeout:40000})
+  await loc('#chefStage[data-model=ready]').waitFor()
+  await p.waitForFunction(()=>pcm.length>0||document.querySelector('.chefView').dataset.status==='audioError',null,{timeout:40000})
+  assert.ok(await p.evaluate(()=>moves[0]?.events.length>0))
   console.log('Offline voice and answers passed')
   await p.context().setOffline(false)
  }

@@ -50,8 +50,6 @@ export function stage(host,mode,items=[],select=()=>{}){
  function layer(n,label){
   const g=new T.Group();root.add(g);layers.push({g,n});g.userData.id=label;return g
  }
- let hand,head,mouth,meter,mood='idle'
- const eyes=[]
  if(dish){
   const bowl=layer(-.46,'Dish'),sauce=layer(-.2,'Sauce'),food=layer(.22,'Main'),leaves=layer(.68,'Garnish')
   const profile=[[.03,-.66],[.78,-.66],[.85,-.61],[.86,-.54],[1.13,-.44],[1.41,-.22],[1.56,.06],[1.55,.12],[1.51,.14],[1.46,.09],[1.33,-.16],[.94,-.42],[0,-.5]]
@@ -94,66 +92,20 @@ export function stage(host,mode,items=[],select=()=>{}){
    round(0xeab874,0,.52,0,.09,.23,.09,g)
    orb(0x356b46,0,.72,0,.16,.17,.16,g)
   })
- }else{
-  head=layer(0);hand=layer(0)
-  const skin=0xc8784f
-  const fill=new T.DirectionalLight(0xfff8ea,1.1)
-  fill.position.set(2,1,5);scene.add(fill)
-  orb(0xffedd1,0,-.75,0,.87,.91,.56)
-  box(0x18644f,0,-.97,.45,1.06,.98,.22)
-  orb(skin,0,.25,0,.73,.78,.66,head)
-  // A tied scarf and a curved smile stay legible even on the small portrait.
-  for(const side of [-1,1]){
-   orb(0xd9522a,side*.25,-.48,.55,.29,.076,.086).rotation.z=side*.34
-   orb(0xf2c78a,side*.4,-.72,.58,.04,.04,.04)
-   orb(0x4c2c1c,side*.155,.006,.64,.073,.024,.031,head).rotation.z=side*.47
-  }
-  orb(0xe46635,0,-.58,.59,.095,.09,.074)
-  orb(0xe46635,.05,-.74,.6,.077,.15,.04).rotation.z=.4
-  box(0xfff1d5,0,-1.05,.575,.35,.035,.015)
-  orb(0xfff1d5,0,-1.05,.58,.09,.09,.02)
-  orb(0xe46635,0,-1.05,.596,.049,.049,.02)
-  for(const s of [-1,1]){
-   eyes.push(orb(0x402920,s*.26,.29,.62,.061,.085,.05,head))
-   orb(0x402920,s*.26,.46,.61,.115,.021,.03,head).rotation.z=-s*.12
-   orb(skin,s*.71,.22,0,.14,.18,.11,head)
-   orb(0xfffbeb,s*.39,1.17,0,.44,.42,.48,head)
-  }
-  orb(0xfffbea,0,1.32,0,.53,.48,.53,head)
-  round(0xfff5e3,0,.88,0,.72,.31,.72,head)
-  mouth=orb(0x4c2c1c,0,-.019,.636,.144,.029,.04,head)
-  orb(skin,0,.13,.68,.115,.09,.11,head)
-  orb(0xffeed9,-.89,-.72,0,.28,.55,.32)
-  hand.position.set(.78,-.64,.12)
-  orb(0xffeed9,.2,.23,0,.23,.51,.26,hand).rotation.z=-.49
-  orb(skin,.44,.67,0,.2,.25,.19,hand)
-  for(let i=0;i<4;i++)orb(skin,.295+i*.092,.86,.02,.048,.135+rand()*.06,.06,hand)
  }
- let lastFrame=-100,active=true,frame=0,step=0,destination=0,rx=0,ry=0,down
+ let active=true,frame=0,step=0,destination=0,rx=0,ry=0,down
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  function draw(){
   if(!active)return
   renderer.render(scene,cam)
  }
- function animate(t=0){
+ function animate(){
   frame=0
   if(!active||document.hidden)return
-  if(head&&!reduced&&t-lastFrame<32){start();return}
-  lastFrame=t
   step=reduced?destination:step+(destination-step)*.15
   if(dish)for(const {g,n} of layers)g.position.y=n*step
-  if(head&&!reduced){
-   const listening=mood==='listening',speaking=mood==='speaking'
-   hand.rotation.z=listening?.52:.16*Math.sin(t/550)
-   head.rotation.y=.115*Math.sin(t/960)
-   head.rotation.z=listening?-.14:.025*Math.sin(t/740)
-   head.rotation.x=speaking?.04*Math.sin(t/220):0
-   const opening=meter?.()??Math.abs(Math.sin(t/93)*Math.cos(t/157))
-   mouth.scale.y+=((speaking?.029+.095*opening:.029)-mouth.scale.y)*.72
-   for(const eye of eyes)eye.scale.y=t%4100>3970?.012:.085
-  }
   draw()
-  if((head&&!reduced)||Math.abs(step-destination)>.002)frame=requestAnimationFrame(animate)
+  if(Math.abs(step-destination)>.002)frame=requestAnimationFrame(animate)
  }
  function start(){if(!frame)frame=requestAnimationFrame(animate)}
  function resize(){
@@ -193,8 +145,6 @@ export function stage(host,mode,items=[],select=()=>{}){
   key.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
  }
  release.explode=()=>{destination=destination?0:1;start()}
- release.meter=read=>{meter=read}
- release.mood=value=>{mood=value;start()}
  release.turn=()=>{root.rotation.y+=Math.PI/4;draw()}
  return release
 }

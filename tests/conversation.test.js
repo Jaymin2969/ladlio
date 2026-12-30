@@ -55,7 +55,11 @@ test('recognition errors are actionable and a stopped player never opens the mic
  window.speechSynthesis={getVoices:()=>[{lang:'hi-IN',localService:true}],speak:v=>{u=v},cancel:()=>{}}
  const audio=speaker(()=>{})
  await audio.play({text:'नमस्ते',lang:'hi'},false,()=>completed++)
- audio.stop();u.onend();assert.equal(completed,0)
+ u.onstart()
+ u.onboundary({charIndex:1})
+ assert.ok(audio.frame().energy>0)
+ audio.stop();assert.equal(audio.frame().energy,0)
+ u.onend();assert.equal(completed,0)
  await audio.play({text:'नमस्ते',lang:'hi'},false,()=>completed++)
  u.onend();u.onend()
  assert.equal(completed,1)
@@ -73,4 +77,45 @@ test('spoken summaries follow the ledger in all languages and keep the missing-c
   assert.match(profit.speech,/missing|छूटे|બાકી/)
   assert.doesNotMatch(profit.speech,/[·−]/)
  }
+})
+
+test('mouth follows scheduled audio time, including silence, cancellation and missing lip data',async t=>{
+ const saved={window:global.window,Worker:global.Worker,location:global.location}
+ t.after(()=>Object.assign(global,saved))
+ let clock,worker,start
+ global.location={protocol:'https:'}
+ global.Worker=class{
+  constructor(){worker=this}
+  postMessage({id}){this.id=id}
+  terminate(){}
+ }
+ global.window={Worker,WebAssembly,DecompressionStream,AudioContext:class{
+  constructor(){clock=this;this.currentTime=0;this.state='running'}
+  resume(){return Promise.resolve()}
+  close(){return Promise.resolve()}
+  createBuffer(_,length){
+   const data=new Float32Array(length)
+   return {length,duration:length/24000,copyToChannel:x=>data.set(x),getChannelData:()=>data}
+  }
+  createBufferSource(){return {connect(){},start(at){start=at},stop(){}}}
+ }}
+ const audio=speaker(()=>{})
+ t.after(()=>audio.dispose())
+ const play=async events=>{
+  await audio.play({text:'money',lang:'en'},'charvi')
+  worker.onmessage({data:{id:worker.id,audio:new Float32Array(24000).fill(.08),events}})
+ }
+ await play([{ms:0,id:0},{ms:250,id:21},{ms:430,id:8},{ms:560,id:0}])
+ assert.equal(audio.frame().energy,0)
+ clock.currentTime=start+.29
+ assert.ok(audio.frame().weights.PP>.7)
+ clock.currentTime=start+.46
+ assert.ok(audio.frame().weights.O>.5)
+ clock.currentTime=start+.85
+ assert.deepEqual(audio.frame().weights,{})
+ audio.stop()
+ assert.equal(audio.frame().energy,0)
+ await play()
+ clock.currentTime=start+.015
+ assert.ok(audio.frame().weights.PP>.4)
 })

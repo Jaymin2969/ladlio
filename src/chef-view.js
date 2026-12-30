@@ -1,6 +1,6 @@
 import {consult} from './chef.js'
 import {microphone,speaker} from './chef-audio.js'
-import {stage} from './scene.js'
+import {chefPortrait} from './chef-portrait.js'
 import {icon} from './icons.js'
 import {language} from './labels.js'
 
@@ -43,14 +43,16 @@ const labels={
  audioError:'Playback failed. Check your connection or try another voice.|आवाज़ नहीं चली। कनेक्शन जाँचें या दूसरी आवाज़ चुनें।|અવાજ ચાલ્યો નહીં. કનેક્શન તપાસો અથવા બીજો અવાજ પસંદ કરો.',
  noVoice:'No local voice for this language. You can still read the answer.|इस भाषा की आवाज़ उपलब्ध नहीं है। जवाब ऊपर पढ़ें।|આ ભાષાનો અવાજ ઉપલબ્ધ નથી. ઉપર જવાબ વાંચો.',
  needVoice:'No installed voice for this language. Use the free on-device voice to listen.|इस भाषा की आवाज़ नहीं मिली। सुनने के लिए मुफ़्त आवाज़ चुनें।|આ ભાષાનો અવાજ મળ્યો નથી. સાંભળવા મફત અવાજ પસંદ કરો.',
- ai:'AI voice · 13 MB|एआई आवाज़ · 13 MB|AI અવાજ · 13 MB',
- satvik:'Satvik · 13 MB|सात्विक · 13 MB|સાત્વિક · 13 MB',
- charvi:'Charvi · 13 MB|चार्वी · 13 MB|ચાર્વી · 13 MB',
+ ai:'AI voice · 14 MB|एआई आवाज़ · 14 MB|AI અવાજ · 14 MB',
+ satvik:'Satvik · 14 MB|सात्विक · 14 MB|સાત્વિક · 14 MB',
+ charvi:'Charvi · 14 MB|चार्वी · 14 MB|ચાર્વી · 14 MB',
  local:'Device voice|डिवाइस की आवाज़|ઉપકરણનો અવાજ',
  silent:'Text only|सिर्फ़ लिखित जवाब|ફક્ત લખેલો જવાબ',
  audio:'Spoken replies|बोलकर जवाब|અવાજમાં જવાબ',
  stale:'Your data changed in another tab. Reload to use the latest records.|दूसरे टैब में हिसाब बदला है। पेज फिर खोलें।|બીજા ટૅબમાં હિસાબ બદલાયો છે. પેજ ફરી ખોલો.',
  privacy:'Read-only · Chat clears when you leave|केवल पढ़ें · लौटने पर चैट मिट जाएगी|ફક્ત વાંચન · પાછા જતાં ચેટ ભૂંસાશે',
+ expand:'Enlarge chef|शेफ को बड़ा करें|શેફને મોટા કરો',
+ shrink:'Shrink chef|शेफ को छोटा करें|શેફને નાના કરો',
  rotate:'Rotate chef|शेफ को घुमाएँ|શેફને ફેરવો'
 }
 const starters=[
@@ -83,7 +85,7 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  <div class="chefProfile"><div class="chefLive"><i></i><span id="chefState" role="status"></span></div>
  <h1 data-t="title"></h1>
  <p>${esc(a.name)}</p><small data-t="${demo?'demo':'saved'}"></small></div>
- ${button('rotate','RotateCcw')}</div>
+ ${button('rotate','RotateCcw')}${button('expand','Maximize2')}</div>
  <div class="chefChat">
  <div id="chefLog" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" data-label="title">
  <div id="chefGreet"><h2 data-t="hi"></h2><p data-t="intro"></p><small data-t="privacy"></small></div></div>
@@ -103,14 +105,14 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  const room=$('content'),view=room.parentElement,log=$('chefLog'),input=$('chefInput')
  const control=name=>view.querySelector(`[data-chef="${name}"]`)
  let scene
- try{scene=stage($('chefStage'),'host')}catch{ /* text, speech and controls are independent of WebGL */ }
- if(!scene){$('chefStage').innerHTML=icon('ChefHat',90);control('rotate').hidden=true}
+ try{scene=chefPortrait($('chefStage'))}catch{ /* text, speech and controls are independent of WebGL */ }
+ if(!scene){$('chefStage').dataset.model='fallback';control('rotate').hidden=true}
  let hands=false,wantsTalk=false,remaining=0,wait,deadline
  const mic=microphone({change,transcript:value=>{input.value=value;input.scrollLeft=input.scrollWidth},answer:received})
  const audio=speaker(change)
  if(!audio.supported)for(const voice of ['ai','charvi'])$('chefVoice').querySelector('[value='+voice+']').disabled=true
  const neural=()=>output==='charvi'?'charvi':output==='ai'?'satvik':false
- scene?.meter(audio.energy)
+ scene?.meter(audio.frame)
  const busy=()=>['listening','starting','speaking','loading','next'].includes(state)
  function resetTalk(){
   clearTimeout(wait);clearTimeout(deadline)
@@ -217,12 +219,33 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  $('chefLang').onchange=e=>{stop();lang=e.target.value;refresh()}
  $('chefVoice').onchange=e=>{stop();output=e.target.value;voiceControls();if(neural()&&last)read(last)}
  $('chefForm').onsubmit=e=>{e.preventDefault();ask(input.value)}
+ // Keep the answer in view as the portrait or hands-free bar resizes.
+ // Leave the reader alone when they scroll up to an earlier question.
+ let pinned=true
+ log.onscroll=()=>{pinned=log.scrollHeight-log.clientHeight-log.scrollTop<8}
+ const follow=new ResizeObserver(()=>{if(pinned&&last)log.scrollTop=log.scrollHeight})
+ follow.observe(log)
+ function portrait(large){
+  pinned=true
+  view.classList.toggle('largeChef',large)
+  const toggle=control('expand'),key=large?'shrink':'expand'
+  toggle.dataset.label=key
+  toggle.title=t(key)
+  toggle.setAttribute('aria-label',t(key))
+  toggle.setAttribute('aria-expanded',String(large))
+  toggle.innerHTML=icon(large?'Minimize2':'Maximize2',19)
+  if(last)log.scrollTop=log.scrollHeight
+ }
+ control('expand').setAttribute('aria-controls','chefStage')
+ control('expand').setAttribute('aria-expanded','false')
+ input.onfocus=()=>{if(view.classList.contains('largeChef'))portrait(false)}
  input.oninput=stop
  view.onclick=e=>{
   const el=e.target.closest('[data-chef]')
   if(!el)return
   switch(el.dataset.chef){
    case 'back':return back()
+   case 'expand':return portrait(!view.classList.contains('largeChef'))
    case 'rotate':return scene?.turn()
    case 'clear':
     stop();input.value='';log.replaceChildren($('chefGreet'));$('chefGreet').hidden=false
@@ -248,7 +271,10 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  // Mobile keyboards can shrink the visible viewport without resizing CSS dvh.
  const viewport=window.visualViewport
  function fit(){
-  if(viewport?.scale===1)view.style.height=Math.round(viewport.height)+'px'
+  if(viewport?.scale===1){
+   view.style.height=Math.round(viewport.height)+'px'
+   view.classList.toggle('compactInput',viewport.height<520&&viewport.height<innerHeight-70)
+  }
  }
  viewport?.addEventListener('resize',fit)
  fit()
@@ -259,6 +285,7 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  view.addEventListener('keydown',escape)
  refresh()
  return ()=>{
+  follow.disconnect()
   viewport?.removeEventListener('resize',fit)
   resetTalk();disposed=true;mic.stop();audio.dispose();scene?.()
   document.removeEventListener('visibilitychange',visibility)

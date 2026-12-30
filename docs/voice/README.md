@@ -8,3 +8,5 @@ PlatePulse requests these static files only when someone uses the AI voice. The 
 - PlatePulse supplies `download.mjs`, `voice.mjs` and `lexicon.json`. The dictionary contains pronunciation outputs generated offline with eSpeak NG for public response vocabulary and numbers, converted into Mithi token IDs. No restaurant files, recordings or eSpeak runtime are bundled.
 
 Use the written figures as the reference. The compact dictionary can mispronounce or omit unfamiliar names, abbreviations, units and currency symbols. A failed download retries the individual file once. The voice is optional and can be stopped at any time. Browser storage eviction and app version updates may require another download.
+
+The optional voices share an additional 1 MB [Talking Avatar](https://github.com/interviewflowai/talking-avatar/tree/489c0b820b15498d2a0084ed477d11a5aadb8cd0) classifier for lip movements. See the [MIT license](../../vendor/talking-avatar/LICENSE) and [asset record](../../assets/README.md). The build produces `lips.mjs` from `src/chef-lips.ts`. The classifier was trained on English speech. Gujarati and Hindi mouth shapes are estimates from the same acoustic classes.

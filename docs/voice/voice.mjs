@@ -2,7 +2,12 @@
 import * as ort from './ort.wasm.min.mjs'
 import {MithiEngine} from './engine.mjs'
 import {voiceFile} from './download.mjs'
-let engine,lex,ready,latest
+let engine,lex,ready,latest,readLips
+// Optional. Speech starts as soon as the voice is ready, even if this
+// independent download stalls or a device has a partial offline cache.
+Promise.all([import('./lips.mjs'),voiceFile('viseme-model.bin')])
+ .then(([{lipReader},bytes])=>{readLips=lipReader(bytes.buffer)})
+ .catch(()=>{})
 async function init(){
  ort.env.wasm.numThreads=1
  ort.env.wasm.wasmPaths={mjs:new URL('./ort-wasm-simd-threaded.mjs',import.meta.url).href}
@@ -81,7 +86,9 @@ self.onmessage=({data:{id,text,lang,voice}})=>{
     if(!samples.every(Number.isFinite))throw Error('Invalid audio')
     delivered=true
     const audio=samples.slice()
-    postMessage({id,audio},[audio.buffer])
+    let events
+    try{events=readLips?.(audio)}catch{readLips=null}
+    postMessage({id,audio,events},[audio.buffer])
    },()=>latest!==id)
    if(!delivered&&latest===id)throw Error('Empty audio')
   }
