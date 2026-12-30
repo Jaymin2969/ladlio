@@ -1,0 +1,160 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source inline("flex gap-3 flex-wrap items-end");
+.pp{--rounded:22px;--dark:#123f35;--forest:#13604c;--citrus:#ffac74;background:#f7f7f1;min-height:100dvh;overflow-wrap:anywhere}
+.ppWrap{width:min(1160px,94%);margin:0 auto}
+.ppHead{background:#fffefa;border-bottom:1px solid var(--line)}
+.ppHead .ppWrap,.ppUser,.ppHead nav,.ppTitle,.ppHead .storeName,.resultBottom,.ppShortcut,.modes,.eyebrow{display:flex;align-items:center;gap:12px}
+.ppHead .ppWrap,.ppTitle,.resultBottom{justify-content:space-between}
+.ppBrand{min-height:72px}
+.pp .logo{width:163px}
+.ppHead nav{gap:3px}
+.ppHead nav button,.storeName{font-size:14px;min-height:44px;padding:8px 13px;color:#435f56;border-radius:12px}
+.ppHead nav button[aria-current],.ppHead nav button:hover{background:#e5f1e9;color:#075742}
+.ppUser{gap:6px}
+.languages{font-size:14px;padding:6px 8px;max-width:112px;margin:0;background:#fffefa}
+.storeName span{max-width:124px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ppTitle{margin:34px 0 25px}
+.ppTitle h1{font-size:clamp(31px,4vw,50px)}
+.eyebrow{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:6px;gap:6px}
+.pp .primary,.pp .secondary,.pp .text,.pp summary,.pp .speak{min-height:44px}
+.pp .primary,.pp .secondary{border-radius:12px}
+.ppGrid{display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.ppGrid>*{min-width:0}
+.pp .box{border-radius:var(--rounded);padding:24px 28px;box-shadow:0 3px 7px #1d4a3511}
+.pp .box h2{font-size:21px}
+.pp .box .line:first-child{margin-bottom:0}
+.pp .box h3,.pp .box *+h2{margin:23px 0 2px;padding-top:17px;border-top:1px solid var(--line);font-size:17px}
+.pp .hint{line-height:1.55}
+.pp .fields,.ppFields{column-gap:16px;row-gap:0}
+.ppFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.pp label{color:#364f47;font-size:14px}
+.pp .box input,.pp .box select{color:var(--ink);font-weight:540;border-color:#ced9d1}
+.pp .box input:focus,.pp .box select:focus{border-color:var(--green)}
+.pp .box input:hover,.pp .box select:hover{border-color:#91afa2}
+.pp input[type=number]{font-variant-numeric:tabular-nums}
+.modes{padding:4px;background:#f0f3ee;gap:4px;border-radius:13px;margin-top:12px}
+.modes button{flex:1;min-height:44px;border-radius:10px;color:var(--muted)}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #10372620;color:var(--green)}
+.pp .saveLine{border-top:1px solid var(--line);margin-top:21px;padding-top:16px}
+.pp .saveLine .hint{margin:0}
+.ppResults{display:grid;gap:18px}
+.resultCard{position:relative;isolation:isolate;color:white;overflow:hidden;background:radial-gradient(ellipse at 85% 40%,#37684c,transparent 50%),var(--dark);border-radius:var(--rounded);box-shadow:0 8px 18px #19362f0c}
+.resultText{padding:30px 0 24px 29px;width:58%;min-height:186px;display:flex;flex-direction:column;justify-content:center}
+.resultText .eyebrow{color:#f5d8ae;font-size:13px}
+.resultText strong{font:545 clamp(37px,4vw,58px)/1.18 Fraunces,serif;letter-spacing:-.045em;color:#fffef5;margin:1px 0 8px}
+.resultText p{font-size:14px;color:#e4f2e8}
+.resultBottom{font-size:13px;border-top:1px solid #ffffff26;margin:0 28px;min-height:57px;color:#f2eadd}
+.resultBottom .speak{color:#ffe0b7;font-size:13px;flex:none}
+#plateArt{position:absolute;right:2%;top:2%;width:41%;height:75%;background:radial-gradient(ellipse 50% 10% at 50% 82%,#021d19a8,transparent);cursor:grab}
+#plateArt span{color:#ffe9c8;position:absolute;right:5px;bottom:2%;display:flex;align-items:center;gap:4px;font-size:12px}
+#plateArt.no3d span{display:none}
+#plateArt canvas,#stage3d canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+#stage3d{background:radial-gradient(#fffcf0,#e4eee4);height:min(50vh,420px);margin:20px 0;border-radius:18px;cursor:grab;overflow:hidden}
+#stage3d.no3d{display:grid;place-items:center;padding:26px;min-height:100px;height:auto}
+.flatDish{width:78%;aspect-ratio:1;background:radial-gradient(ellipse at 42% 49%,#67a551 0 8%,#ffd481 9% 20%,#d47535 21% 55%,#f3d69e 56% 58%,#fff8e6 59%);border-radius:50%;transform:scaleY(.77);box-shadow:0 10px #d6c299}
+.pp .compareItem .pair{border:0;padding:12px 0 5px}
+.compareItem>div+div{height:10px;background:#f1f1ea;border-radius:10px}
+.compareItem i{display:block;height:100%;border-radius:inherit}
+.pp .comparison .hint{margin:18px 0 10px}
+.pp details{padding:0;border-top:1px solid var(--line);margin-top:10px}
+.pp summary{padding:12px 0;line-height:1.5;cursor:pointer;font-weight:600;color:#10654f}
+.ppShortcut{align-items:stretch}
+.ppShortcut button{flex:1;min-height:58px;font-size:14px;gap:8px;justify-content:space-between;background:#fffefa}
+.pp .setup{max-width:550px}
+.pp .setup .hint,.ppBill .hint{margin:10px 0}
+.pp .pair small{margin-left:6px}
+.ppBill+.ppBill{border-top:1px solid var(--line);margin-top:15px}
+.ppBill .pair{border:0}
+.ppBill .hint{margin:0}
+.pp details .pair strong button,.pp .pair strong button{margin-left:10px}
+.pp #funds label{flex:1;margin-top:0}
+.ppFooter{padding-bottom:36px}
+.chartBox{height:186px;position:relative}
+#ownerError:empty{display:none}
+.pp:lang(hi) h1,.pp:lang(gu) h1{font-family:system-ui,sans-serif;letter-spacing:0;line-height:1.35}
+.pp:lang(hi) button,.pp:lang(gu) button{line-height:1.6}
+@media(prefers-reduced-motion:no-preference){.compareItem i{transition:width .3s ease-out}.ppGrid{animation:appear .22s ease-out}}
+@media(max-width:1120px){
+ .ppHead .storeName{display:none}
+ .pp .logo{width:148px}
+ .ppHead nav button{padding:8px 10px;font-size:13px}
+ .ppGrid{gap:17px}
+ .pp .box{padding:20px}
+ .ppFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:940px){
+ .ppHead nav{position:fixed;bottom:0;left:0;width:100%;background:#fffefa;box-shadow:0 -2px 10px #183b3511;border-top:1px solid var(--line);z-index:8;padding:5px 5px max(7px,env(safe-area-inset-bottom));align-items:stretch}
+ .ppHead nav button{flex-direction:column;flex:1;min-width:0;gap:4px;font-size:12px;padding:6px 2px;min-height:52px}
+ .pp{padding-bottom:96px}
+ .ppHead .storeName{display:flex}
+ .ppBrand{min-height:62px}
+ .ppTitle{margin:20px 0}
+ .ppShortcut{flex-wrap:wrap}
+ .ppShortcut button{min-height:48px;flex-basis:145px;padding:8px 10px}
+ .resultBottom{margin:0 18px}
+ .resultText{padding:24px 0 20px 20px}
+ .pp .fields,.ppFields{column-gap:10px}
+}
+@media(max-width:760px){
+ .ppWrap{width:min(540px,calc(100% - 30px))}
+ .ppGrid{grid-template-columns:minmax(0,1fr)}
+ .ppTitle h1{font-size:clamp(25px,6.7vw,35px)}
+ .ppTitle{gap:8px}
+ .ppTitle .primary,.ppTitle .secondary{padding:9px 10px;font-size:12px;max-width:40%}
+ .ppHead .storeName{display:none}
+ .ppResults{display:contents}
+ .resultCard{grid-row:1}
+ .resultText{min-height:136px}
+ .resultText .eyebrow{font-size:11px}
+ .resultText p{font-size:12px}
+ .resultBottom{min-height:48px;font-size:12px}
+ .pp .box{padding:16px}
+ .pp .box h2{font-size:19px}
+ .pp .ppForm label{font-size:13px;margin-top:13px}
+ .pp .ppForm .line{gap:8px}
+ .pp .eyebrow{font-size:11px}
+ .pp .ppForm .modes{margin-top:7px}
+ .pp .languages{font-size:16px;max-width:111px}
+ #plateArt{top:0}
+ .ppHead nav button{font-size:11px}
+ .pp .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ppFooter{gap:12px}
+}
+@media(max-width:370px){
+ .ppWrap{width:calc(100% - 22px)}
+ .ppTitle button svg{display:none}
+ .pp .logo{width:134px}
+ .resultText{width:60%;padding-left:15px}
+ .resultText strong{font-size:32px}
+ .ppHead nav button{font-size:10.5px}
+}
+@media print{.ppHead,.ppFooter{display:none}.pp{padding:0}}
+
+.pp #content{padding:0}
+.pp button{white-space:normal}
+.pp .ppHead .storeName span{max-width:160px}
+.ppTitle>div{min-width:0}
+.pp .ppForm .fields label{overflow-wrap:break-word}
+.pp .box input[type=date]{width:100%;max-width:100%;appearance:none}
+.pp .box .ppBill .pair span,.pp .pair>span{min-width:0}
+.pp .notice{margin-bottom:12px}
+.pp .ppTitle button{flex:none}
+.pp .ppHead .ppBrand{padding-block:8px}
+.pp .ppTitle .primary{overflow-wrap:normal}
+.pp input{scroll-margin-bottom:120px}
+.pp :is(summary,button){scroll-margin-bottom:98px}
+.pp .ppForm .line>label{flex:1}
+.pp .ppForm .line>button{max-width:42%}
+@media(max-width:760px){
+ .ppTitle .primary svg{display:none}
+ .pp .ppTitle .primary{padding-inline:7px}
+ .pp .ppTitle h1{font-size:clamp(24px,6vw,32px)}
+ .pp .ppHead .storeName{display:none}
+ .pp .ppForm input,.pp .ppForm select{padding-inline:8px}
+ .pp .ppResults .comparison{grid-row:3}
+}
+@media(max-width:375px){
+ .pp .ppTitle h1{font-size:23px}
+ .pp .ppTitle .primary{font-size:12px;max-width:36%}
+}

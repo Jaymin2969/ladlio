@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "Order": {
+      "orderID": "sample-01",
+      "order_type": "Takeaway",
+      "payment_type": "Cash",
+      "created_on": "2025-01-01 15:00:00",
+      "discount_total": 15
+    },
+    "OrderItem": [
+      {"name": "Garlic Naan", "quantity": 2, "price": 85, "total": 170},
+      {"name": "Masala Chai", "quantity": 2, "price": 65, "total": 130}
+    ]
+  }
+}

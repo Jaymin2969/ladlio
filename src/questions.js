@@ -1,5 +1,8 @@
 // Local example-based intent retrieval. Only a known calculation can supply a number.
 const samples={
+ prime:['prime cost','what is prime cost','prime cost percentage'],
+ drift:['price drift','supplier prices','what got more expensive','price increases','which ingredients cost more'],
+ channels:['compare channel margin','margin by delivery channel','compare channels','where should I sell','compare swiggy and zomato'],
  profit:['profit','why did my profit change','sales up earning less','why are costs rising despite higher revenue','what is left','losing money','income','margin','how did we do','what are my costs','profitability'],
  sales:['sales','net sales','how many portions sold','what is the revenue','turnover','sales by channel','which delivery platform earns most','channel comparison'],
  top:['best seller','top dish','most popular menu item','most sold','which dish sells most','best selling dish','highest sales dish'],

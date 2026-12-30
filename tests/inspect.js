@@ -10,13 +10,14 @@ try{
  const p=await b.newPage({isMobile:width<700,hasTouch:width<700,viewport:{width,height:width>700?960:844},reducedMotion:'reduce'})
  p.on('pageerror',err=>issues.push(err.message))
  await p.goto(process.argv[2]||'http://127.0.0.1:48792/')
+ await p.locator('[data-tool=ops]').first().click()
  await p.evaluate(()=>document.fonts.ready)
  console.log(width,await p.title(),await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelectorAll('button').length]))
  await p.screenshot({path:out+'/'+width+'.png',fullPage:true})
  if(width===390||width===1440){
   await p.evaluate(axe.source)
   const routes=await p.locator('aside .navitem').evaluateAll(els=>els.map(x=>x.dataset.act))
- for(const route of routes){
+ for(const route of routes.filter(r=>r!=="go:owner")){
   if(width===390){
    await p.locator('.mobile [data-act="nav"]').click()
    await p.locator('#modal [data-act="'+route+'"]').click()

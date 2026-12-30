@@ -1,3 +1,7 @@
+import {showOwner,unmount,resetOwner} from './owner.js'
+import {receipts,invoiceFields,stress,demoBook,emptyBook,diagnostics,engineering,compare,drift,fromPOS,stockGap,prime} from './finance.js'
+import {stage,say} from './scene.js'
+import {tr} from './labels.js'
 import {intent} from './questions.js'
 import {icon as I} from './icons.js'
 import {uid,today,shiftDate,period,daysBetween,validDate,money,total,inRange,rate,recipeCost,stock,sale,expected,contribution,summary,forecast,readCSV,csvHeader,currencies,sendOrder,closeOrder,ticketTotal,validate,initial} from './model.js'
@@ -9,8 +13,12 @@ const modal=$('modal'),shell=$('shell')
 const storeKey='ladlio.v1'
 let demo=initial('Curry Leaf Kitchen','INR',true),real,raw,offline=false,conflict=false
 try{raw=localStorage.getItem(storeKey);if(raw){real=JSON.parse(raw);validate(real)}}catch{offline=true;real=null}
-let a=real||demo, page='home',range=period(7),x,prev,plan,chart='both',timer,onSubmit
+let a=real||demo, page='owner',range=period(7),x,prev,plan,chart='both',timer,onSubmit
+demo.owner=demoBook(demo)
+let stageMode='floor',stageDispose,selectedDish
+const logo='<img class="logo" src="__WORDMARK__" alt="PlatePulse">'
 const nav={
+ owner:['Owner tools','Store'],review:['Weekly review','ChartNoAxesCombined'],scene:['3D studio','Boxes'],
  home:['Overview','LayoutDashboard'],doctor:['Profit doctor','Sparkles'],reports:['Day close','ClipboardCheck'],
  orders:['Kitchen tickets','ChefHat'],sales:['Sales','ReceiptText'],menu:['Menu costing','Utensils'],stock:['Inventory','Package'],buy:['Purchases','ShoppingBasket'],waste:['Waste log','Leaf'],
  bookings:['Reservations','CalendarDays'],shifts:['Staff shifts','UsersRound'],expenses:['Expenses','Wallet'],payouts:['Payouts','HandCoins'],settings:['Settings','Settings']}
@@ -51,12 +59,12 @@ function commit(next,msg){
  }
  modal.close();render();notify(isDemo()?msg+' · Demo only':msg)
 }
-function start(data){
+function start(data,landing='home'){
  validate(data)
  if(offline||conflict||localStorage.getItem(storeKey)!==raw)throw Error('Storage unavailable or changed. Reload before starting.')
  const next=JSON.stringify(data)
  try{localStorage.setItem(storeKey,next)}catch{throw Error('Storage unavailable. Enable site storage and free up space.')}
- raw=next;real=a=data;switchPage('home');notify('Restaurant saved in this browser')
+ resetOwner();raw=next;real=a=data;switchPage(landing);notify(landing==='owner'?tr('saved'):'Restaurant saved in this browser')
 }
 function switchPage(key){
  page=key;modal.close();render();window.scrollTo(0,0);$('content').focus({preventScroll:true})
@@ -65,15 +73,19 @@ function links(){
  return Object.entries(nav).map(([id,[title,icon]])=>(id==='orders'?'<div class="sub">Operations</div>':id==='bookings'?'<div class="sub">Service & money</div>':id==='settings'?'<hr>':'')+btn('go:'+id,I(icon,19)+title,'navitem '+(page===id?'active':''),page===id?'aria-current="page"':'')).join('')
 }
 function render(){
+ unmount();stageDispose?.();stageDispose=null
+ if(page==='owner')return showOwner({a,demo:isDemo(),real,commit,notify,render,logo,go:switchPage,warning:offline||conflict,
+  backup:()=>act('backup'),restore:data=>start(data,'owner'),open:(name,currency,type)=>start({...initial(name,currency),type},'owner'),
+  workspaceAction:kind=>{a=kind==='real'?real:demo;range=period(7);switchPage('owner')}})
+ document.documentElement.lang='en'
  x=summary(a,range);prev=summary(a,period(range.count,shiftDate(range.start,-1)))
  plan=forecast(a,shiftDate(today(),1))
- const global=['orders','stock','menu','settings'].includes(page)
+ const global=['orders','stock','menu','settings','scene','review'].includes(page)
  const title=nav[page][0]
  const action=page==='orders'?btn('ticket',I('Plus')+'New ticket','primary'):types[page]?btn('add:'+page,I('Plus')+'Add '+types[page],'primary'):btn('add',I('Plus')+'Add entry','primary')
- const content=page==='orders'?kitchen():page==='home'?overview():page==='doctor'?doctor():page==='reports'?report():page==='settings'?settings():ledger()
- const logo='<img class="logo" src="brand/ladlio.svg" alt="Ladlio">'
- shell.innerHTML=`<aside><div class="brand">${logo}</div><nav aria-label="Main">${links()}</nav><div class="foot">${I('Database',16)}${isDemo()?'Sample workspace':'Saved in this browser'}</div></aside>
- <main><header><div class="row">${small('nav','Menu','Open navigation')}<a class="mobileLogo" href="#home" data-act="go:home">${logo}</a>
+ const content=page==='scene'?studio():page==='review'?review():page==='orders'?kitchen():page==='home'?overview():page==='doctor'?doctor():page==='reports'?report():page==='settings'?settings():ledger()
+ shell.innerHTML=`<aside><div class="brand">${btn("go:owner",logo)}</div><nav aria-label="Main">${links()}</nav><div class="foot">${I('Database',16)}${isDemo()?'Sample workspace':'Saved in this browser'}</div></aside>
+ <main><header><div class="row">${small('nav','Menu','Open navigation')}<a class="mobileLogo" href="#owner" data-act="go:owner">${logo}</a>
  ${btn('workspace',`<span class="shop">${I('Store',19)}</span><span class="workspaceName">${esc(a.name)}</span>${I('ChevronDown',15)}`,'workspace')}
  ${isDemo()?btn(real?'real':'start','Demo data','demo','title="Switch to your restaurant"'):''}</div><div class="row topactions">
  ${(isDemo()?btn(real?'real':'start',real?'My restaurant':'Start my restaurant','text startHere'): '')+btn('import',I('Upload',16)+'Import CSV','secondary import')+action}</div></header>
@@ -85,9 +97,10 @@ function render(){
  <footer><span>${isDemo()?'Demo data · Changes reset on refresh.':'Data stays in this browser. Keep regular backups.'}</span> ${btn(isDemo()?real?'real':'start':'backup',isDemo()?real?'Return to my restaurant':'Start my restaurant':'Download backup','text')}</footer>
  </div></main>
  <nav class="mobile" aria-label="Quick navigation">${['home','sales','stock','doctor'].map(k=>btn('go:'+k,I(nav[k][1],20)+({home:'Overview',doctor:'Doctor',stock:'Stock',sales:'Sales'}[k]),k===page?'on':'')).join('')}${btn('nav',I('Menu',20)+'More')}</nav>`
+ if(page==='scene')mountScene()
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();ask($('question').value)}
  simulate()
- document.title=title+' · Ladlio'
+ document.title=title+' · PlatePulse'
 }
 function metrics(){
  return '<section class="metrics">'+[
@@ -152,7 +165,7 @@ function group(rows,key,fn){
 }
 function doctor(){
  const notes=insights()
- return `<section class="box askbox"><form id="ask"><label for="question">Ask Ladlio</label><div class="row"><input id="question" placeholder="Why did my profit change?" maxlength="200" required><button class="primary" aria-label="Ask Ladlio">${I('Send')}</button></div></form>
+ return `<section class="box askbox"><form id="ask"><label for="question">Ask PlatePulse</label><div class="row"><input id="question" placeholder="Why did my profit change?" maxlength="200" required><button class="primary" aria-label="Ask PlatePulse">${I('Send')}</button></div></form>
  <div class="suggestions">${['Why did profit change?','What should I prep?','Best seller?','What should I buy?'].map(q=>btn('ask:'+q,q,'mini')).join('')}</div>
  <div id="answer" role="status" hidden></div>
  ${hint('Local question matching · Answers use recorded figures, not generated estimates of missing costs.')}</section><div class="grid"><div class="stack">
@@ -199,7 +212,7 @@ function ledger(){
   sales:['Net sales',cash(x.sales),'Record one dish per row. Group identical portions sold at the same price and channel.', ['Dish','Channel','Portions','Net sales','Contribution'],r=>[dish(r),esc(r.channel),r.qty,cash(r.gross-r.discount),cash(contribution(r))]],
   menu:['Dishes',a.menu.length,'Current costs use the latest entered supplier rates. Open a dish to edit ingredients and see the breakdown.', ['Dish','List price','Recipe','Packaging','Margin¹'],r=>[esc(r.name),cash(r.price),cash(recipeCost(a,r)),cash(r.pack),pct(r.price?100*(r.price-recipeCost(a,r)-r.pack)/r.price:null)]],
   stock:['Below minimum',a.stock.filter(t=>stock(a,t.id)<=t.par).length,'Opening quantity + receipts − recipe use − logged waste. Negative counts need review. Register ingredients before adding recipes.', ['Ingredient','On hand','Minimum','Unit cost','Status'],r=>[esc(r.name),stock(a,r.id)+' '+esc(r.unit),r.par,cash(rate(a,r.id)),stock(a,r.id)<=r.par?pill('Restock','warn'):pill('In stock','ok')]],
-  buy:['Purchases',cash(total(rows,r=>r.price*r.qty)),'Record one receipt line per ingredient. The latest price updates future recipe costs. Purchases do not reduce profit a second time.', ['Ingredient','Supplier','Received','Unit cost','Total'],r=>[ing(r),esc(r.supplier),qty(r),cash(r.price),cash(r.price*r.qty)]],
+  buy:['Purchases',cash(total(rows,r=>r.price*r.qty)),'Record one receipt line per ingredient. The latest price updates future recipe costs. Purchases do not reduce profit a second time.', ['Ingredient','Supplier','Received','Unit cost','Total'],r=>[ing(r),esc(r.supplier)+(r.credit?'<small>'+esc(r.resolved?'Resolved':'Check credit')+' · '+cash(r.credit)+'</small>':''),qty(r),cash(r.price),cash(r.price*r.qty)]],
   shifts:['Worked shifts',cash(total(rows.filter(r=>r.status==='Worked'),r=>r.rate*r.hours)),'Record planned hours. Mark a shift worked to include it in labour costs. Enter total hourly cost including any applicable extras.', ['Team member','Status','Hours','Per hour','Cost'],r=>[esc(r.who),pill(r.status,r.status==='Worked'?'ok':''),r.hours,cash(r.rate),cash(r.rate*r.hours)]],
   expenses:['Overhead',cash(x.overhead),'Record rent, utilities, marketing and other costs once. Split monthly costs into daily allocations if you need daily estimates. Exclude stock, wages and fees already recorded.', ['Description','Category','Amount'],r=>[esc(r.name),esc(r.type),cash(r.amount)]],
   waste:['Waste cost',cash(x.waste),'Log ingredients discarded outside sold portions, at the current cost. Each entry also reduces stock.', ['Ingredient','Reason','Quantity','Cost'],r=>[ing(r),esc(r.reason),qty(r),cash(r.amount)]],
@@ -212,6 +225,7 @@ function ledger(){
  ${timeSwitch?btn('future',future?'Show selected dates':'Today & upcoming','secondary'):''}
  ${page==='payouts'?btn('add:sales','Add sale','secondary'):''}
  ${page==='sales'?btn('import','Import CSV','secondary'):''}
+ ${page==='buy'?btn('invoices',I('Upload')+'Invoice CSV','secondary'):''}
  ${page==='stock'?btn('shopping',I('ClipboardList')+'Restock list','secondary'):''}
  ${btn('csv',I('Download',15)+'CSV','secondary')}</div>`
  const lead=`<div class="line summary"><div><span>${metric}</span><h2>${value}</h2></div><p>${description}</p></div>`
@@ -229,8 +243,8 @@ function settings(){
  ${box('Restaurant',pair('Name',esc(a.name))+pair('Currency',a.currency)+hint('Each workspace uses one currency. Currency selection does not convert amounts.')+btn('profile','Edit restaurant','secondary wide')+btn('workspace','Switch workspace','secondary wide'))}
  ${box('How the numbers work',hint('Sales exclude sales tax and tips. Use one row per dish or group of portions. Recipe and packaging costs are frozen at entry, including backdated sales. Receiving stock affects future costs, not recorded profit. Count waste only if it was not included in a sale or recipe allowance.')+hint('Forecasts are estimates from a local machine learning model. Diagnostics use transparent checks on entries, not a remote chatbot. No connection to banks, delivery platforms, or payroll.'))}
  </div><div class="stack">
- ${box('Your data',hint('The demo resets on refresh. One personal restaurant can be saved here. Records stay on this site in this browser, without sign-in or encryption by Ladlio. Anyone with this browser profile can see them. Private browsing, site cleanup or storage limits may erase them. Keep independent backups. No automatic device sync.')+btn('backup','Download JSON backup','primary wide')+btn('restore','Restore a backup','secondary wide')+(real?btn('wipe','Remove saved restaurant','danger wide'):''))}
- ${box('About Ladlio',hint('Built for independent restaurants. No paid APIs, tracking scripts or uploads. Use these estimates alongside your own records.')+'<a class="text" href="https://github.com/Jaymin2969/ladlio/blob/main/RESEARCH.md" target="_blank" rel="noopener noreferrer">Research & sources ↗</a><br><a class="text" href="NOTICES.txt">Open-source notices</a>')}
+ ${box('Your data',hint('The demo resets on refresh. One personal restaurant can be saved here. Records stay on this site in this browser, without sign-in or encryption by PlatePulse. Anyone with this browser profile can see them. Private browsing, site cleanup or storage limits may erase them. Keep independent backups. No automatic device sync.')+btn('backup','Download JSON backup','primary wide')+btn('restore','Restore a backup','secondary wide')+(real?btn('wipe','Remove saved restaurant','danger wide'):''))}
+ ${box('About PlatePulse',hint('Built for independent restaurants. No paid APIs, tracking scripts or uploads. Use these estimates alongside your own records.')+'<a class="text" href="https://github.com/Jaymin2969/ladlio/blob/main/RESEARCH.md" target="_blank" rel="noopener noreferrer">Research & sources ↗</a><br><button type="button" data-act="notices" class="text">Open-source notices</button>')}
  </div></div>`
 }
 let future=false
@@ -281,6 +295,7 @@ function recalc(){
 function editor(k,id){
  if(id&&k==='bookings'&&a.orders.some(t=>t.booking===id))return dialog('Table in use',hint('Settle or void the linked kitchen ticket first.')+go('orders','Go to kitchen'))
  const row=find(k,id)||{},label=types[k]
+ if(k==='buy'&&row.ref)return invoiceDetails(row.id)
  if(k==='sales'&&!a.menu.length)return dialog('Add your first dish',hint('A sale needs a menu item. Start with a flat portion cost or build a recipe from ingredients.')+choice('add:menu','Utensils','Add dish'))
  if(['waste','buy'].includes(k)&&!a.stock.length)return dialog('Add an ingredient',hint('Choose a stock unit before recording quantities.')+choice('add:stock','Package','Add ingredient'))
  const date=field('date','Date',row.date||today(),'date','required min="1900-01-01" max="'+(['shifts','bookings'].includes(k)?'2100-12-31':today())+'"')
@@ -324,6 +339,7 @@ function editor(k,id){
   if(k==='waste')item.amount=money(item.qty*(row.ingredient===item.ingredient?row.amount/row.qty:rate(a,item.ingredient)))
   if(k==='shifts'&&(item.hours>24||(item.status==='Worked'&&item.date>today())))throw Error('Check hours (up to 24). Future shifts must be planned.')
   if(k==='bookings'&&item.seats>10000)throw Error('Check the number of guests.')
+  if(id)logChange(next,'Edit '+label,row,row.name||row.ref||row.date||label)
   if(id)next[k][next[k].findIndex(r=>r.id===id)]=item
   else next[k].unshift(item)
   if(k==='buy'&&id){next.buy=next.buy.filter(t=>t.id!==id);next.buy.unshift(item)}
@@ -339,8 +355,9 @@ function editor(k,id){
 function remove(k,id){
  if(a.orders.some(t=>(k==='bookings'&&t.booking===id)||(k==='menu'&&t.lines.some(r=>r.dish===id))||(k==='stock'&&t.lines.some(r=>r.usage.some(u=>u.id===id)))))return dialog('Record in use',hint('Settle or void the linked kitchen ticket first.')+go('orders','Go to kitchen'))
  if(k==='menu'&&a.sales.some(t=>t.dish===id)||k==='stock'&&([...a.buy,...a.waste].some(t=>t.ingredient===id)||[...a.menu,...a.sales].some(m=>(m.recipe||m.usage).some(r=>r.id===id))))return dialog('Record still in use',hint('Remove its linked records first. This protects previous sales and stock counts.'))
+ if(k==='sales')return cancelRecord('sales',id)
  dialog('Delete '+types[k]+'?',hint('This will update totals and any linked stock levels. Deletion cannot be undone.'),'Delete',()=>{
-  const next=structuredClone(a);next[k]=next[k].filter(t=>t.id!==id);commit(next,'Entry removed')
+  const next=structuredClone(a);logChange(next,'Remove '+types[k],find(k,id),id);next[k]=next[k].filter(t=>t.id!==id);commit(next,'Entry removed')
  })
 }
 function download(name,content,type='text/csv;charset=utf-8'){
@@ -350,10 +367,10 @@ function download(name,content,type='text/csv;charset=utf-8'){
 }
 function csv(name,rows){download(name+'.csv','\uFEFF'+Papa.unparse(rows,{escapeFormulae:true}))}
 function importFile(backup=false){
- dialog(backup?'Restore restaurant':'Import sales',backup?hint('Use a JSON backup from Ladlio. Review the name and record counts before replacing your saved restaurant.'):hint('Use a comma-separated CSV with one row per dish. Match dish names to your menu. Give every row a unique reference, even for the same order. Monetary fields are line totals, excluding tax. Blank received amounts stay unchecked. Rows use current recipe costs.')+btn('sample','Download sample CSV','text')+hint('The sample uses the first menu item. Change its reference for every import.')+
- hint(csvHeader.join(' · ')),null)
+ dialog(backup?'Restore restaurant':'Import sales',backup?hint('Use a JSON backup from PlatePulse. Review the name and record counts before replacing your saved restaurant.'):hint('Use a comma-separated CSV with one row per dish. Match dish names to your menu. Give every row a unique reference, even for the same order. Monetary fields are line totals, excluding tax. Blank received amounts stay unchecked. Rows use current recipe costs.')+btn('sample','Download sample CSV','text')+hint('The sample uses the first menu item. Change its reference for every import.')+
+ hint(csvHeader.join(' · '))+hint('Or import completed Petpooja-style JSON invoices with pre-tax item totals. Confirm the discount and net sales. Platform fees start at zero. Add them in Sales. Customer information and tokens are ignored.'),null)
  const area=modal.querySelector('.inner')
- area.insertAdjacentHTML('beforeend',`<label>Choose a local ${backup?'backup':'CSV'} file<input type="file" id="file" accept="${backup?'.json':'.csv'}"></label><div id="preview"></div>`)
+ area.insertAdjacentHTML('beforeend',`<label>Choose a local ${backup?'backup':'sales'} file<input type="file" id="file" accept="${backup?'.json':'.csv,.json'}"></label><div id="preview"></div>`)
  $('file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return
   const preview=$('preview')
@@ -367,8 +384,8 @@ function importFile(backup=false){
     preview.innerHTML=hint(esc(data.name)+' · '+data.currency+' · '+data.sales.length+' sales rows · '+data.menu.length+' dishes. This replaces the saved restaurant.')+btn('confirmImport','Restore this backup','primary wide')
     preview.querySelector('button').onclick=()=>{try{start(data)}catch(e){preview.textContent=e.message}}
    }else{
-    const rows=readCSV(a,rawData)
-    preview.innerHTML=hint(rows.length+' entries · '+cash(total(rows,r=>r.gross-r.discount))+' net sales · '+esc(a.name)+(isDemo()?' (demo only)':''))+rows.slice(0,4).map(r=>pair(esc(find('menu',r.dish).name)+' × '+r.qty,cash(r.gross-r.discount))).join('')+btn('confirmImport','Import '+rows.length+' entries','primary wide')
+    const rows=/\.json$/i.test(file.name)?fromPOS(a,JSON.parse(rawData)):readCSV(a,rawData)
+    preview.innerHTML=hint(rows.length+' entries · '+cash(total(rows,r=>r.gross-r.discount))+' net sales · '+esc(a.name)+(isDemo()?' (demo only)':''))+'<details><summary>Review all lines</summary>'+rows.map(r=>pair(esc(find('menu',r.dish).name)+' × '+r.qty+'<small>'+esc(r.ref)+' · '+cash(r.discount)+' discount · '+cash(r.fees)+' fees</small>',cash(r.gross-r.discount))).join('')+'</details>'+btn('confirmImport','Import '+rows.length+' entries','primary wide')
     preview.querySelector('button').onclick=()=>{try{
      const next=structuredClone(a);next.sales.unshift(...rows)
      commit(next,'Sales imported')
@@ -381,7 +398,7 @@ function importFile(backup=false){
 function act(code,el){
  const [cmd,k,id]=code.split(':')
  switch(cmd){
-  case 'nav':return dialog('Ladlio',links()+choice('workspace','Store',a.name,'Switch workspace')+choice('import','Upload','Import CSV'))
+  case 'nav':return dialog('PlatePulse',links()+choice('workspace','Store',a.name,'Switch workspace')+choice('import','Upload','Import CSV'))
   case 'go':future=['bookings','shifts'].includes(k);return switchPage(k)
   case 'close':return modal.close()
   case 'ticket':return ticketForm()
@@ -397,6 +414,19 @@ function act(code,el){
   case 'remove':return remove(k,id)
   case 'line':$('recipe').insertAdjacentHTML('beforeend',ingredientLine());$('recipe').lastElementChild.querySelector('select').focus();return recalc()
   case 'dropLine':el.closest('.recipeRow').remove();return recalc()
+  case 'inspectTicket':return inspectTicket(k)
+  case 'invoices':return importReceipts()
+  case 'stress':return stressDialog()
+  case 'receiptSample':return csv('supplier-invoice',[invoiceFields,[today(),'INV-01-A','Example supplier',a.stock[0].name,a.stock[0].unit,10,8,5,2100]])
+  case 'countStock':return countStock()
+  case 'burden':return dialog('Payroll add-ons',num('load','Additional payroll cost %',a.owner?.load??0)+hint('Only enter costs missing from your hourly rates. Applies to the prime cost check only.'),'Update',d=>{
+   if(d.load>100)throw Error('Choose 0 to 100%.')
+   commit({...a,owner:{...(a.owner||emptyBook()),load:d.load}},'Prime cost updated')
+  })
+  case 'view3d':stageMode=k;return render()
+  case 'turn':return stageDispose?.turn?.()
+  case 'explode':return stageDispose?.explode?.()
+  case 'listen':if(!say($('answer')?.hidden?$('hostText').innerText:$('answer').innerText))notify('No offline English voice was found.');return
   case 'chart':return dialog('Chart series',Object.entries({both:'Sales & profit',sales:'Net sales',profit:'Est. profit'}).map(([v,label])=>choice('series:'+v,v===chart?'Check':'ChartColumn',label)).join(''))
   case 'series':chart=k;modal.close();return render()
   case 'day':range=period(1,k);return switchPage('reports')
@@ -420,7 +450,7 @@ function act(code,el){
   }
   case 'workspace':return dialog('Your workspace',choice(real?'real':'start','Store',real?.name||'Start my restaurant','Saved in this browser')+choice('demo','CookingPot','Curry Leaf Kitchen','Explore temporary demo data')+choice('settings','Settings','Data & settings','Backup, restore and storage'))
   case 'settings':return switchPage('settings')
-  case 'real':case 'demo':a=cmd==='demo'?demo:real;range=period(7);return switchPage('home')
+  case 'real':case 'demo':resetOwner();a=cmd==='demo'?demo:real;range=period(7);return switchPage('home')
   case 'profile':case 'start':{
    if(cmd==='start'&&real)return act('real')
    const isNew=cmd==='start'
@@ -431,18 +461,21 @@ function act(code,el){
   }
   case 'wipe':return dialog('Remove saved restaurant?',hint('Make a backup first. This permanently deletes '+esc(real.name)+' and all its records from this browser. Type DELETE to continue.')+field('confirm','Confirmation'),'Remove restaurant',d=>{
    if(d.confirm!=='DELETE'||conflict||localStorage.getItem(storeKey)!==raw)throw Error('Check the confirmation or reload after changes.')
-   localStorage.removeItem(storeKey);raw=null;real=null;a=demo;switchPage('home')
+   localStorage.removeItem(storeKey);raw=null;real=null;resetOwner();a=demo;switchPage('home')
   })
-  case 'backup':return download('ladlio-'+(isDemo()?'demo-':'')+today()+'.json',JSON.stringify(a),'application/json')
+  case 'notices':return dialog('Open-source notices','<pre style="white-space:pre-wrap">'+esc($('licences').content.textContent)+'</pre>')
+  case 'backup':
+   try{localStorage.setItem('platepulse.backup.'+(isDemo()?'sample':'mine'),today())}catch{}
+   return download('platepulse-'+(isDemo()?'demo-':'')+today()+'.json',JSON.stringify(a),'application/json')
   case 'import':return importFile()
   case 'restore':return importFile(true)
   case 'sample':return csv('sales-template',[csvHeader,[today(),'A-001',a.menu[0]?.name||'Sample dish',2,600,30,100,'','Delivery']])
   case 'print':return window.print()
-  case 'export':return csv('ladlio-report-'+range.end,[['Date','Currency','Gross','Discount','Net','Food','Packaging','Fees','Labour','Waste','Overhead','Profit'],...x.days.map(d=>[d.date,a.currency,d.gross,d.discounts,d.sales,d.food,d.packaging,d.fees,d.wages,d.waste,d.overhead,d.profit])])
+  case 'export':return csv('platepulse-report-'+range.end,[['Date','Currency','Gross','Discount','Net','Food','Packaging','Fees','Labour','Waste','Overhead','Profit'],...x.days.map(d=>[d.date,a.currency,d.gross,d.discounts,d.sales,d.food,d.packaging,d.fees,d.wages,d.waste,d.overhead,d.profit])])
   case 'csv':{
    const table=document.querySelector('table')
    if(!table)return notify('No rows to export')
-   return csv('ladlio-'+page,[...table.rows].filter(r=>!r.hidden).map(r=>[...r.cells].slice(0,-1).map(c=>c.innerText)))
+   return csv('platepulse-'+page,[...table.rows].filter(r=>!r.hidden).map(r=>[...r.cells].slice(0,-1).map(c=>c.innerText)))
   }
  }
 }
@@ -506,6 +539,9 @@ function ask(q){
  const say=(title,body,action='')=>{answer.hidden=false;answer.innerHTML=`<strong>${title}</strong><div>${body}</div>${action}`}
  const checkSales=()=>say('Sales needed','Record sales in this date range before comparing dishes or days.',go('sales','Review sales'))
  switch(intent(q)){
+  case 'prime':return say('Prime cost · '+pct(prime(x,a.owner?.load||0)),'Recipe, packaging, waste and worked labour with your payroll add-on, divided by net sales. Check missing costs.',go('review','Weekly review'))
+  case 'drift':return say('Supplier price changes',drift(a).map(d=>pair(esc(d.name),cash(d.before)+' → '+cash(d.last))).join('')||'Record a receipt to compare prices.',go('buy','Purchases'))
+  case 'channels':return say('Contribution after food, packaging and fees',compare(a,range).map(r=>pair(esc(r.channel),cash(r.left)+' · '+pct(r.margin))).join('')||'No sales.',go('review','Weekly review'))
   case 'profit':{
    const changes=[['Net sales',x.sales-prev.sales],...moneyItems(x).map(([k,v],i)=>[k,moneyItems(prev)[i][1]-v])]
    const negative=changes.filter(t=>t[1]<0).sort((m,n)=>m[1]-n[1])[0]
@@ -560,7 +596,7 @@ function ticketForm(){
 }
 function finishTicket(id,voiding){
  const t=find('orders',id),gross=ticketTotal(t)
- if(voiding)return dialog('Void ticket?',hint('Remove '+esc(t.label)+' from the queue. Log discarded ingredients separately as waste.'),'Void ticket',()=>commit(closeOrder(a,id,'Void'),'Ticket voided'))
+ if(voiding)return cancelRecord('orders',id)
  dialog('Settle '+t.label,t.lines.map(r=>pair(r.qty+' × '+esc(find('menu',r.dish).name),cash(r.gross))).join('')+
   pair('Subtotal',cash(gross),'strong')+num('discount','Seller discount',0)+select('method','Paid by',['Cash','Card','UPI','Other'])+
   '<p id="estimate" data-subtotal="'+gross+'"></p>'+hint('Confirm only after receiving payment. Records today’s sales and stock use. No money is transferred. Exclude tax and tips.'),
@@ -570,4 +606,135 @@ function finishTicket(id,voiding){
    commit(next,'Payment recorded in sales')
   })
  recalc()
+}
+
+function logChange(next,kind,before,note){
+ next.owner??=emptyBook()
+ next.owner.events.unshift({date:today(),kind,before,note:String(note).slice(0,580)})
+}
+function cancelRecord(key,id){
+ const r=find(key,id),ticket=key==='orders'
+ dialog(ticket?'Void kitchen ticket?':'Cancel recorded sale?',hint('Totals and stock will update. History keeps the original entry and reason. Log discarded ingredients separately.')+field('who','Staff name or alias')+field('reason','Reason'),'Confirm cancellation',d=>{
+  const next=ticket?closeOrder(a,id,'Void'):structuredClone(a)
+  if(!ticket)next.sales=next.sales.filter(t=>t.id!==id)
+  logChange(next,ticket?'Ticket void':'Sale cancellation',r,[r.label||r.ref||r.date,cash(ticket?ticketTotal(r):r.gross-r.discount),d.who,d.reason].join(' · '))
+  commit(next,'Cancellation saved to history')
+ })
+}
+function countStock(){
+ if(!a.stock.length)return editor('stock')
+ dialog('Count inventory',select('ingredient','Ingredient',a.stock.map(r=>[r.id,r.name+' ('+r.unit+')']))+field('actual','Physical count','','number','min="0" max="1000000000" step="0.0001" required')+hint('Since opening inventory. Usage gap = opening + purchases − physical count − recipe usage − waste. A positive gap means more was used than logged. This saves a check without changing stock.'),'Check usage',d=>{
+  const ing=find('stock',d.ingredient)
+  const purchases=total(a.buy.filter(r=>r.ingredient===ing.id),r=>r.qty)
+  const waste=total(a.waste.filter(r=>r.ingredient===ing.id),r=>r.qty)
+  const used=total(a.sales,s=>s.qty*total(s.usage.filter(r=>r.id===ing.id),r=>r.qty))
+  const gap=stockGap(ing.qty,purchases,d.actual,used,waste)
+  const next=structuredClone(a)
+  next.owner??=emptyBook()
+  next.owner.counts.unshift({date:today(),name:ing.name,actual:d.actual,gap,unit:ing.unit,purchases,waste,used,opening:ing.qty})
+  commit(next,'Stock check saved')
+ })
+}
+function review(){
+ const b=a.owner||emptyBook(),r=diagnostics(a,b.load),v=r.x
+ const instructions={
+  cashRisk:['Check the lowest projected balance','Update available funds and due dates. Review the first shortfall before spending.','owner'],
+  payoutRisk:['Reconcile platform payments','Match each delivery receipt. Net gaps can conceal offsetting differences.','payouts'],
+  marginRisk:['Review operating profit','Verify wages, food and overhead before comparing services.','reports'],
+  unitRisk:['Review the lowest contribution per plate','Check portions, packaging and channel prices on your weakest item.','menu'],
+  driftRisk:['Check supplier price changes','Compare the last two receipts, or the opening rate and the first receipt.','buy']
+ }
+ const check=([k,pass,value])=>{
+  const [title,msg,dest]=instructions[k]
+  return `<div class="advice">${I(pass===null?'CircleHelp':pass?'Check':'TriangleAlert')}<div><b>${title}</b>
+  <p>${pass===null?'Missing data':(pass?'Pass':'Review')+' · '+(k==='driftRisk'?pct(value):cash(value))}. ${msg}</p>${go(dest,nav[dest][0])}</div></div>`
+ }
+ const items=engineering(v.dishes)
+ const prices=drift(a)
+ const fmtQty=n=>Number.isFinite(n)?+n.toFixed(4):'—'
+ return `<div class="grid"><div class="stack">
+ ${box('Three checks for this week','<strong class="big">'+(r.score===null?'Incomplete week':r.score+' / 100')+'</strong>'+hint(r.days+' of 7 days have sales. A planning checklist only. Each passed check earns 20 points once all five checks have data and all seven days have recorded sales.')+r.actions.map(check).join('')+'<details><summary>All five checks</summary>'+hint('No negative projected balance, no loss-making dish, no checked short payment, positive operating profit and no supplier increase. Missing receipts can still hide problems.')+r.checks.map(check).join('')+'</details>')}
+ ${box('Where sales pay off',hint('Last 7 days · Contribution after discounts, food, packaging and all fees entered on sales. Include ad and refund costs in fees once.')+(compare(a).map(t=>pair(esc(t.channel)+'<small>'+t.qty+' plates · '+cash(t.sales)+' sales · '+cash(t.fees)+' fees</small>',cash(t.left)+' · '+pct(t.margin))).join('')||hint('Record sales to compare channels.')))}
+ ${box('Menu engineering',hint('Last 7 days. Compare portions with the average per selling dish and contribution per plate with the sales mix average.')+items.map(t=>pair(esc(t.name)+'<small>'+t.volume+' sold · '+(t.volume?cash(t.gain/t.volume):'—')+' each</small>',({star:'Star',potential:'Promote',volume:'Review cost',review:'Review',unrated:'No sales'})[t.quadrant])).join(''),go('menu','Dishes'))}
+ </div><div class="stack">
+ ${box('Prime cost · 7 days','<strong class="big">'+pct(r.prime)+'</strong>'+moneyRows([['Recipe + waste + packaging',v.food+v.waste+v.packaging],['Worked labour',v.wages],['Payroll add-on · '+b.load+'%',v.wages*b.load/100],['Net sales',v.sales]])+hint('The first three amounts divided by net sales. A missing cost lowers this estimate. The add-on is a scenario only.')+btn('burden','Set payroll add-on','secondary wide')+btn('stress','Slow month test','primary wide'))}
+ ${box('Supplier movements',prices.map(d=>'<details><summary>'+esc(d.name)+' · '+pct(d.change)+'</summary>'+pair('Prior → current',cash(d.before)+' → '+cash(d.last)) +d.history.map(h=>pair(dateLabel(h.date)+' · '+esc(h.supplier),cash(h.price)+' / '+esc(d.unit))).join('')+'</details>').join('')||hint('Enter purchase receipts to track price changes.'),go('buy','Receipts'))}
+ ${box('Stock count gaps',b.counts.map(c=>'<details><summary>'+esc(c.name)+' · '+fmtQty(c.gap)+' '+esc(c.unit)+'</summary>'+hint(dateLabel(c.date,true))+[['Opening',c.opening],['Purchases',c.purchases],['Counted',c.actual],['Used in dishes',c.used],['Waste',c.waste]].map(([k,v])=>pair(k,fmtQty(v))).join('')+'</details>').join('')+btn('countStock','Count inventory','secondary wide'))}
+ </div></div>`
+}
+function studio(){
+ const m=find('menu',selectedDish)||a.menu[0]
+ const floor=stageMode==='floor',dish=stageMode==='dish'
+ const controls=[['floor','Floor'],['dish','Dish'],['host','Chef']].map(([k,v])=>btn('view3d:'+k,v,k===stageMode?'primary':'secondary')).join('')
+ const head=`<div class="flex flex-wrap gap-3">${controls}</div><div id="stage3d"></div><div class="flex gap-3 flex-wrap">${btn('turn','Rotate','secondary')+ (dish?btn('explode','Separate layers','secondary'): '')}</div>`
+ const detail=floor?box('Service map',hint('One table per open ticket, in queue order. Green means ready, blue served and orange in kitchen. Choose a table to see the order. This is a schematic view on this device.')+
+ (a.orders.length?a.orders.map(r=>choice('inspectTicket:'+r.id,'Utensils',r.label,r.status+' · '+cash(ticketTotal(r)))).join(''):hint('No open tickets. Four empty example tables are shown.'))+btn('ticket','Open a ticket','primary wide')+go('orders','Kitchen queue')):
+ dish?box('Recipe inspector',hint('The 3D bowl illustrates the layers. The costs below use your actual recipe.')+(m?select('dish3D','Dish',a.menu.map(r=>[r.id,r.name]),m.id)+m.recipe.map(v=>{
+  const ing=find('stock',v.id)
+  return pair(esc(ing.name)+' · '+v.qty+' '+esc(ing.unit),cash(v.qty*rate(a,v.id)))
+ }).join('')+moneyRows([['Other ingredients',m.cost],['Recipe cost',recipeCost(a,m)],['Packaging',m.pack],['Direct contribution',m.price-m.pack-recipeCost(a,m)]])+go('menu','Edit recipes'):go('menu','Add dish'))):
+ box('Ask the chef',`<p id="hostText">Over the selected dates, net sales were ${cash(x.sales)} and estimated profit was ${cash(x.profit)}. Check that all costs were recorded.</p><form id="ask"><label for="question">Ask PlatePulse</label><input id="question" required maxlength="180" placeholder="Which dish sells best?"><button class="primary wide">Ask</button></form><div class="suggestions">${['Prime cost','Compare channels','Supplier prices','Best seller?'].map(q=>btn('ask:'+q,q,'mini')).join('')}</div><div id="answer" role="status" hidden></div>${btn('listen','Read aloud','secondary wide')}${hint('Uses a local English device voice if available. Only supported questions use your records.') }`)
+ return '<div class="grid"><section class="box">'+head+hint('Drag to rotate. Use Rotate for keyboard control.')+'</section>'+detail+'</div>'
+}
+function inspectTicket(id){
+ const t=find('orders',id)
+ if(!t)return ticketForm()
+ dialog(t.label,hint(esc(t.status))+t.lines.map(r=>pair(esc(find('menu',r.dish).name)+' × '+r.qty,cash(r.gross))).join('')+go('orders','Open kitchen queue'))
+}
+function mountScene(){
+ const tickets=a.orders.length?a.orders:Array.from({length:4},(_,i)=>({id:'empty'+i}))
+ stageDispose=stage($('stage3d'),stageMode,tickets,id=>{if(stageMode==='floor')inspectTicket(id)})
+ if($('f-dish3D'))$('f-dish3D').onchange=e=>{selectedDish=e.target.value;render()}
+}
+
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>notify('Offline restart unavailable. Download a copy while connected.'))
+}
+
+function importReceipts(){
+ if(!a.stock.length)return editor('stock')
+ dialog('Supplier invoice CSV',hint('Use a unique reference per invoice line. Enter packs billed and received, stock units per pack and price per pack. Only received stock is posted. Check short deliveries with the supplier.')+btn('receiptSample','Download receipt template','text')+
+ '<label>Choose CSV<input id="invoiceFile" type="file" accept=".csv"></label><div id="preview"></div>')
+ $('invoiceFile').onchange=async e=>{
+  const file=e.target.files[0],preview=$('preview')
+  preview.textContent=''
+  if(!file)return
+  try{
+   if(file.size>6000000)throw Error('Use a file under 6 MB.')
+   const rows=receipts(a,await file.text())
+   if(!preview.isConnected||file!==e.target.files[0])return
+   preview.innerHTML=hint(rows.length+' lines · Review before posting. The final line wins for prices on the same date.')+rows.map(r=>{
+    const ing=find('stock',r.ingredient)
+    return pair(esc(ing.name)+' · '+esc(r.ref)+'<small>'+r.qty+' '+esc(ing.unit)+' received · '+cash(r.credit)+' short</small>',cash(rate(a,ing.id))+' → '+cash(r.price))
+   }).join('')+btn('confirmInvoice','Post checked receipts','primary wide')
+   preview.querySelector('button').onclick=()=>{
+    try{const next=structuredClone(a);next.buy.unshift(...rows.reverse());commit(next,'Stock received')}catch(err){preview.textContent=err.message}
+   }
+  }catch(err){preview.textContent=err.message}
+ }
+}
+function invoiceDetails(id){
+ const r=find('buy',id)
+ dialog('Receipt '+r.ref,hint(esc(r.supplier)+' · '+esc(find('stock',r.ingredient).name))+pair('Billed / received packs',r.billed+' / '+r.received)+pair('Units per pack',r.packSize)+pair('Pack price',cash(r.packPrice))+pair('Short delivery value',cash(r.credit))+
+ hint('Imported lines keep their original pack data. To correct this line, delete and import it again. Resolving a credit only changes its review status.'),
+ r.credit?(r.resolved?'Reopen credit':'Mark credit resolved'):null,()=>{
+  const next=structuredClone(a)
+  next.buy.find(v=>v.id===id).resolved=!r.resolved
+  logChange(next,'Supplier credit',r,r.ref+' · '+cash(r.credit))
+  commit(next,'Credit updated')
+ })
+}
+function stressDialog(){
+ const x=summary(a,period(7))
+ const share=x.sales?(x.sales-x.food-x.packaging-x.fees-x.waste)/x.sales:null
+ if(share===null)return dialog('Sales needed',hint('Add sales for the last seven days before estimating break-even.')+go('sales','Sales'))
+ dialog('Slow month test',pair('Contribution share · 7 days',pct(share*100))+hint('Net sales less food, packaging, fees and waste. Include all wages, rent, owner pay and other fixed costs below. This projection assumes the same sales mix.')+
+ fields(num('fixed','Monthly fixed costs',''),num('monthly','Expected monthly sales',''),num('drop','Sales drop %',20),num('reserve','Starting funds',a.owner?.reserve??''))+
+ '<div id="stressResult" aria-live="polite"></div>'+hint('Break-even = monthly fixed costs divided by contribution share. End funds = starting funds plus stressed contribution less fixed costs. Excludes taxes, debt changes and receipt timing.'))
+ const update=()=>{
+  const r=stress(...['fixed','share','monthly','drop','reserve'].map(k=>k==='share'?share:$('f-'+k).valueAsNumber))
+  $('stressResult').innerHTML=pair('Break-even sales',r.breakEven==null?'—':cash(r.breakEven))+pair('Projected end funds',r.net==null?'—':cash(r.net),r.net<0?'loss':'strong')+(share<=0?hint('No positive contribution to cover fixed costs.'):'')
+ }
+ $('f-drop').max=100
+ $('popup').oninput=update;update()
 }

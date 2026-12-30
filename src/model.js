@@ -1,3 +1,4 @@
+import {validateBook} from './finance.js'
 import Papa from 'papaparse'
 export const uid=()=>crypto.randomUUID()
 export const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -109,6 +110,7 @@ export function validate(a){
  const num=(v,positive=false)=>ok(typeof v==='number'&&Number.isFinite(v)&&v>=(positive?.000001:0)&&v<=1e15)
  const str=(v,n=160)=>ok(typeof v==='string'&&v.trim()&&v.length<=n)
  ok(a?.version===1&&currencies.includes(a.currency));str(a.name,60)
+ if(a.owner)validateBook(a.owner)
  const ids=new Set()
  for(const k of collections){
   ok(Array.isArray(a[k]))
@@ -119,7 +121,7 @@ export function validate(a){
    if(k==='menu'||k==='stock'){str(row.name);num(row.price)}
    if(k==='stock'){num(row.par);num(row.qty);str(row.unit)}
    if(['buy','waste'].includes(k)){num(row.qty,true);ok(named(a,'stock',row.ingredient))}
-   if(k==='buy'){num(row.price);str(row.supplier)}
+   if(k==='buy'){num(row.price);str(row.supplier);if(row.ref){str(row.ref,80);for(const k of ['billed','received','packPrice','packSize','credit'])num(row[k]);ok(typeof row.resolved==='boolean')}}
    if(k==='waste'){num(row.amount);str(row.reason)}
    if(k==='menu'||k==='sales'){
     const usage=k==='menu'?row.recipe:row.usage

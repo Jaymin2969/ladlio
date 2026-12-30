@@ -1,6 +1,6 @@
-# Ladlio · Research behind the restaurant workspace
+# PlatePulse · Research behind the restaurant workspace
 
-Desk review, December 2026. This is secondary research across six continents, not interviews conducted by Ladlio. The starting customer is an owner-operator who closes one restaurant after service. Examples and workflow choices are design hypotheses.
+Desk review, December 2026. This is secondary research across six continents, not interviews conducted by PlatePulse. The starting customer is an owner-operator who closes one restaurant after service. Examples and workflow choices are design hypotheses.
 
 ## Where an owner loses the thread
 
@@ -80,11 +80,11 @@ An operator considered closing on a quiet day. Responses describe the trade-off 
 
 ### [Reddit · Owner recipe spreadsheet, 2025](https://www.reddit.com/r/restaurantowners/comments/1k7dh60/food_cost_software/)
 
-An owner described looking up ingredient prices across several levels of a spreadsheet. Ladlio starts with single-level portion recipes and explicit ingredient units. Nested preparations and yield conversion need field testing.
+An owner described looking up ingredient prices across several levels of a spreadsheet. PlatePulse starts with single-level portion recipes and explicit ingredient units. Nested preparations and yield conversion need field testing.
 
 ## Alternatives a restaurant can already use
 
-[MarginEdge](https://www.marginedge.com/food-cost) covers food costs and reporting. [Petpooja](https://www.petpooja.com/poss/restaurant-inventory-management-software) covers recipes, suppliers and stock across outlets. Those pages describe capabilities, not independent results. The practical reason to try Ladlio is a small, local workspace without a migration or paid account. It cannot replace full POS, accounting, or multi-outlet systems.
+[MarginEdge](https://www.marginedge.com/food-cost) covers food costs and reporting. [Petpooja](https://www.petpooja.com/poss/restaurant-inventory-management-software) covers recipes, suppliers and stock across outlets. Those pages describe capabilities, not independent results. The practical reason to try PlatePulse is a small, local workspace without a migration or paid account. It cannot replace full POS, accounting, or multi-outlet systems.
 
 ## Field questions before expanding
 

@@ -1,6 +1,6 @@
 {
-  "name": "ladlio",
-  "version": "1.0.0",
+  "name": "platepulse",
+  "version": "2.0.0",
   "description": "A browser-based restaurant profit and service planner",
   "scripts": {
     "test": "node --test tests/*.test.js",
@@ -13,8 +13,12 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource-variable/fraunces": "^6.0.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "chart.js": "^4.6.4",
     "lucide": "^1.97.0",
-    "papaparse": "^5.7.2"
+    "papaparse": "^5.7.2",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
