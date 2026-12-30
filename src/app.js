@@ -1,6 +1,7 @@
 import {showOwner,unmount,resetOwner,setStatus} from './owner.js'
 import {receipts,invoiceFields,stress,demoBook,emptyBook,diagnostics,engineering,compare,drift,fromPOS,stockGap,prime} from './finance.js'
-import {stage,say} from './scene.js'
+import {showChef} from './chef-view.js'
+import {stage} from './scene.js'
 import {tr} from './labels.js'
 import {intent} from './questions.js'
 import {icon as I} from './icons.js'
@@ -13,7 +14,7 @@ const modal=$('modal'),shell=$('shell')
 const storeKey='ladlio.v1'
 let demo=initial('Curry Leaf Kitchen','INR',true),real,raw,offline=false,conflict=false
 try{raw=localStorage.getItem(storeKey);if(raw){real=JSON.parse(raw);validate(real)}}catch{offline=true;real=null}
-let a=real||demo, page='owner',range=period(7),x,prev,plan,chart='both',timer,onSubmit
+let a=real||demo, page=location.hash==='#chef'?'chef':'owner',chefFrom='owner',chefDispose,range=period(7),x,prev,plan,chart='both',timer,onSubmit
 demo.owner=demoBook(demo)
 let stageMode='floor',stageDispose,selectedDish
 const logo='<img class="logo" src="__WORDMARK__" alt="PlatePulse">'
@@ -67,13 +68,20 @@ function start(data,landing='home'){
  resetOwner();raw=next;real=a=data;switchPage(landing);notify(landing==='owner'?tr('saved'):'Restaurant saved in this browser')
 }
 function switchPage(key){
+ if(key==='chef'&&page!=='chef')chefFrom=page
+ if(page==='chef'&&location.hash==='#chef')history.replaceState(null,'',location.pathname+location.search)
  page=key;modal.close();render();window.scrollTo(0,0);$('content').focus({preventScroll:true})
 }
 function links(){
  return Object.entries(nav).map(([id,[title,icon]])=>(id==='orders'?'<div class="sub">Operations</div>':id==='bookings'?'<div class="sub">Service & money</div>':id==='settings'?'<hr>':'')+btn('go:'+id,I(icon,19)+title,'navitem '+(page===id?'active':''),page===id?'aria-current="page"':'')).join('')
 }
 function render(){
+ chefDispose?.();chefDispose=null
  unmount();stageDispose?.();stageDispose=null
+ if(page==='chef'){
+  chefDispose=showChef({a,demo:isDemo(),range,back:()=>switchPage(chefFrom),stale:()=>!isDemo()&&(offline||conflict),esc,logo})
+  return
+ }
  if(page==='owner')return showOwner({a,demo:isDemo(),real,commit,notify,render,logo,go:switchPage,warning:offline||conflict,
   backup:()=>act('backup'),restore:data=>start(data,'owner'),open:(name,currency,type)=>start({...initial(name,currency),type},'owner'),
   workspaceAction:kind=>{a=kind==='real'?real:demo;range=period(7);switchPage('owner')}})
@@ -168,7 +176,7 @@ function doctor(){
  return `<section class="box askbox"><form id="ask"><label for="question">Ask PlatePulse</label><div class="row"><input id="question" placeholder="Why did my profit change?" maxlength="200" required><button class="primary" aria-label="Ask PlatePulse">${I('Send')}</button></div></form>
  <div class="suggestions">${['Why did profit change?','What should I prep?','Best seller?','What should I buy?'].map(q=>btn('ask:'+q,q,'mini')).join('')}</div>
  <div id="answer" role="status" hidden></div>
- ${hint('Local question matching · Answers use recorded figures, not generated estimates of missing costs.')}</section><div class="grid"><div class="stack">
+ ${go('chef','Ask the 3D chef · हिन्दी · ગુજરાતી')}${hint('Local question matching · Answers use recorded figures, not generated estimates of missing costs.')}</section><div class="grid"><div class="stack">
  ${box('Your diagnosis',hint('Based on recorded figures · '+dateText())+notes.map(n=>`<div class="advice">${I(n.icon,21)}<div><b>${n.title}</b><p>${n.text}</p>${go(n.k,'Review '+nav[n.k][0].toLowerCase())}</div></div>`).join(''))}
  </div><div class="stack">
  ${box('Tomorrow’s prep',`<div class="row forecast">${I('Sparkles')} Local AI forecast</div>`+(plan?`<strong class="big">${plan.total} portions</strong>${hint('For '+dateLabel(shiftDate(today(),1))+' · estimate from '+plan.days+' logged sales days. Round-off and missing days affect results.') }${plan.dishes.map(m=>pair(esc(m.name),m.prep)).join('')}<details><summary>How it works</summary>${hint('A nearest-neighbour model weights seven similar weekdays from the last 90 days by weekday distance and recency. Missing dates are excluded. It does not know events, closures or weather. Check bookings before prepping.') }${plan.examples.map(e=>pair(dateLabel(e.date),e.n+' sold')).join('')}</details>`:hint('Record sales on seven different days in the last 90 to train a local demand model.'))+go('bookings','Check bookings'))}
@@ -423,10 +431,10 @@ function act(code,el){
    if(d.load>100)throw Error('Choose 0 to 100%.')
    commit({...a,owner:{...(a.owner||emptyBook()),load:d.load}},'Prime cost updated')
   })
-  case 'view3d':stageMode=k;return render()
+  case 'view3d':if(k==='host')return switchPage('chef');stageMode=k;return render()
   case 'turn':return stageDispose?.turn?.()
   case 'explode':return stageDispose?.explode?.()
-  case 'listen':if(!say($('answer')?.hidden?$('hostText').innerText:$('answer').innerText))notify('No offline English voice was found.');return
+
   case 'chart':return dialog('Chart series',Object.entries({both:'Sales & profit',sales:'Net sales',profit:'Est. profit'}).map(([v,label])=>choice('series:'+v,v===chart?'Check':'ChartColumn',label)).join(''))
   case 'series':chart=k;modal.close();return render()
   case 'day':range=period(1,k);return switchPage('reports')
@@ -512,7 +520,7 @@ modal.addEventListener('submit',e=>{
  try{onSubmit(data)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView({block:'nearest'})}
 })
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
-window.addEventListener('storage',e=>{if(e.key===storeKey||e.key===null){conflict=true;notify('Data changed in another tab. Reload to continue.')}})
+window.addEventListener('storage',e=>{if(e.key===storeKey||e.key===null){conflict=true;if(page==='chef'&&!isDemo())render();notify('Data changed in another tab. Reload to continue.')}})
 document.addEventListener('pointerover',e=>{
  const pt=e.target.closest('[data-tip]')
  if(!pt)return
@@ -669,11 +677,10 @@ function studio(){
  const head=`<div class="flex flex-wrap gap-3">${controls}</div><div id="stage3d"></div><div class="flex gap-3 flex-wrap">${btn('turn','Rotate','secondary')+ (dish?btn('explode','Separate layers','secondary'): '')}</div>`
  const detail=floor?box('Service map',hint('One table per open ticket, in queue order. Green means ready, blue served and orange in kitchen. Choose a table to see the order. This is a schematic view on this device.')+
  (a.orders.length?a.orders.map(r=>choice('inspectTicket:'+r.id,'Utensils',r.label,r.status+' · '+cash(ticketTotal(r)))).join(''):hint('No open tickets. Four empty example tables are shown.'))+btn('ticket','Open a ticket','primary wide')+go('orders','Kitchen queue')):
- dish?box('Recipe inspector',hint('The 3D bowl illustrates the layers. The costs below use your actual recipe.')+(m?select('dish3D','Dish',a.menu.map(r=>[r.id,r.name]),m.id)+m.recipe.map(v=>{
+ box('Recipe inspector',hint('The 3D bowl illustrates the layers. The costs below use your actual recipe.')+(m?select('dish3D','Dish',a.menu.map(r=>[r.id,r.name]),m.id)+m.recipe.map(v=>{
   const ing=find('stock',v.id)
   return pair(esc(ing.name)+' · '+v.qty+' '+esc(ing.unit),cash(v.qty*rate(a,v.id)))
- }).join('')+moneyRows([['Other ingredients',m.cost],['Recipe cost',recipeCost(a,m)],['Packaging',m.pack],['Direct contribution',m.price-m.pack-recipeCost(a,m)]])+go('menu','Edit recipes'):go('menu','Add dish'))):
- box('Ask the chef',`<p id="hostText">Over the selected dates, net sales were ${cash(x.sales)} and estimated profit was ${cash(x.profit)}. Check that all costs were recorded.</p><form id="ask"><label for="question">Ask PlatePulse</label><input id="question" required maxlength="180" placeholder="Which dish sells best?"><button class="primary wide">Ask</button></form><div class="suggestions">${['Prime cost','Compare channels','Supplier prices','Best seller?'].map(q=>btn('ask:'+q,q,'mini')).join('')}</div><div id="answer" role="status" hidden></div>${btn('listen','Read aloud','secondary wide')}${hint('Uses a local English device voice if available. Only supported questions use your records.') }`)
+ }).join('')+moneyRows([['Other ingredients',m.cost],['Recipe cost',recipeCost(a,m)],['Packaging',m.pack],['Direct contribution',m.price-m.pack-recipeCost(a,m)]])+go('menu','Edit recipes'):go('menu','Add dish')))
  return '<div class="grid"><section class="box">'+head+hint('Drag to rotate. Use Rotate for keyboard control.')+'</section>'+detail+'</div>'
 }
 function inspectTicket(id){

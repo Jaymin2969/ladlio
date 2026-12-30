@@ -158,3 +158,127 @@
  .pp .ppTitle h1{font-size:23px}
  .pp .ppTitle .primary{font-size:12px;max-width:36%}
 }
+
+/* Chef conversation */
+.chefLink{border-radius:24px;padding:9px 14px;background:#144638;color:white;min-height:44px;white-space:nowrap}
+.chefLink:hover{background:#106b53;color:white}
+@media(min-width:941px) and (max-width:1300px){.ppHead .storeName{display:none}.pp .ppHead nav{gap:0}.pp .ppHead nav button{padding-inline:8px}}
+@media(max-width:470px),(min-width:941px) and (max-width:1060px){
+ .chefLink span{display:none}.chefLink{padding:0;width:44px}.ppHead .ppWrap{gap:4px}
+}
+@media(max-width:348px){.pp .ppBrand .logo{width:114px}.pp .ppUser{gap:3px}.pp .languages{max-width:106px}}
+.chefView{background:var(--paper);height:100dvh;display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
+.chefBar,.chefRoom{width:min(1050px,94%)}
+.chefBar{display:flex;gap:12px;align-items:center;margin:0 auto;min-height:76px}
+.chefBar .logo{width:148px;margin-right:auto}
+.chefBar select,.chefBottom select{margin:0;width:auto}
+.chefBar button,.chefView summary,.chefView button{min-height:44px;min-width:44px}
+.chefBar button,.chefPortrait button{border:1px solid var(--line);border-radius:30px}
+.chefBar [data-chef=clear]{padding:0 15px}
+.chefView #content.chefRoom{margin:0 auto 4dvh;padding:0;display:grid;grid-template-columns:34fr 66fr;min-height:0;flex:1;max-height:850px;gap:16px;outline:none}
+.chefPortrait{background:radial-gradient(ellipse 80% 49% at 50% 40%,#357962,#154b3c 68%,#113e32);border-radius:30px;display:flex;flex-direction:column;justify-content:center;color:white;align-items:center;position:relative;min-width:0;text-align:center}
+.chefPortrait h1,.chefChat h2{font:500 clamp(28px,3vw,42px)/1.16 Fraunces,system-ui,sans-serif;letter-spacing:-.035em;margin:12px 0}
+.chefProfile{max-width:90%;padding-bottom:24px}
+.chefProfile p{font-size:16px;color:#fff;max-height:3em;overflow:auto}
+.chefProfile small{display:block;color:#c8e5d7;margin-top:4px;font-weight:550;font-size:13px}
+.chefPortrait button{position:absolute;right:14px;top:14px;border-color:#ffffff60;color:#fff}
+.chefLive{display:inline-flex;align-items:center;gap:7px;color:#ffcd9d;font-weight:650;font-size:14px}
+.chefLive i{width:8px;height:8px;background:currentColor;border-radius:50%}
+#chefStage{width:100%;height:50%;display:grid;place-items:center;min-height:0;touch-action:none}
+#chefStage canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;cursor:grab}
+.chefChat{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line);border-radius:30px;background:#fffefa;box-shadow:0 8px 32px #143b3006}
+#chefLog{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,36px);border-radius:24px;scrollbar-width:thin}
+#chefGreet{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:490px}
+#chefGreet p{font-size:17px;line-height:1.55;color:var(--muted)}
+.chefCompose{padding:0 clamp(16px,2.7vw,32px) 16px}
+#chefPrompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#chefPrompts button,.chefTools button,.chefTools summary{padding:8px 14px;border-radius:24px;border:1px solid #d5e2da;color:var(--pine);text-align:left;font-size:14px;font-weight:600;cursor:pointer}
+#chefPrompts button:hover,.chefTools button:hover,.chefTools summary:hover{background:#e5f1e9;border-color:#accabb}
+#chefForm{display:flex;align-items:center;gap:6px;background:white;padding:8px;border-radius:22px;border:1px solid #b5ccc2;box-shadow:0 4px 12px #17433709}
+#chefForm:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #9bccba}
+#chefInput{flex:1;min-width:0;padding:0 5px;margin:0;border:0;outline:none;border-radius:0;box-shadow:none}
+#chefForm button{border-radius:16px;background:var(--pine);color:white}
+#chefForm [data-chef=mic]{background:#ffb684;color:var(--ink)}
+#chefForm [data-chef=mic]:hover{background:#ffa265}
+.chefBottom,.chefBottom label{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted)}
+.chefBottom{justify-content:space-between;margin-top:6px}
+.chefBottom small{font-size:12px;text-align:right}
+.chefBottom select{border:0;background:transparent;font-size:14px;padding:0;cursor:pointer;color:var(--pine);font-weight:600}
+#chefNotice{border-radius:15px;padding:12px 16px;background:#f7eee0;color:#5a3719;margin:8px 0;font-size:14px;max-height:26dvh;overflow:auto}
+#chefNotice button{padding:4px 12px;border-radius:22px;background:var(--pine);color:white;margin-top:8px}
+#chefNotice [data-chef=cancel]{background:transparent;color:var(--ink)}
+.chefQuestion,.chefReply{width:fit-content;max-width:92%;font-size:16px;line-height:1.52}
+.chefQuestion{margin-left:auto;background:var(--pine);color:white;padding:12px 18px;border-radius:19px 19px 4px 19px}
+.chefReply{margin:18px 0 24px}
+.chefTurn:last-child .chefReply{margin-bottom:0}
+.chefReply small{display:block;color:var(--muted);font-weight:550;font-size:13px;margin-bottom:4px}
+.chefReply p{white-space:pre-line}
+.chefTools{margin-top:10px;display:flex;gap:8px;align-items:start;flex-wrap:wrap}
+.chefTools summary{padding-top:11px}
+.chefTools details{margin:0;padding:0;border:none}
+.chefTools details[open]{width:100%}
+.chefTools dl{margin:12px 0 0;background:#eef4ef;padding:6px 16px;border-radius:15px;font-size:14px}
+.chefTools dl div{display:flex;gap:12px;justify-content:space-between;padding:7px 0}
+.chefTools dd{text-align:right;margin:0;font-weight:650}
+@media(prefers-reduced-motion:no-preference){
+ .chefTurn,.chefRoom{animation:appear .25s ease-out}
+ .chefView:not([data-status=idle]) .chefLive i{animation:chefPulse 1.2s infinite alternate}
+ @keyframes chefPulse{to{box-shadow:0 0 0 6px #ffd1a339}}
+}
+@media(max-width:760px),(max-height:450px){
+ .chefBar{min-height:64px;gap:6px}.chefBar .logo{width:128px}
+ .chefBar [data-chef=clear]{padding:0}.chefBar [data-chef=clear] span{display:none}
+ .chefBar select{max-width:108px;font-size:16px;padding-inline:6px}
+ .chefView #content.chefRoom{display:flex;flex-direction:column;gap:8px;margin-bottom:0;max-height:none;width:min(100%,650px)}
+ .chefPortrait{width:94%;margin:0 auto;flex-direction:row;justify-content:flex-start;gap:4px;height:clamp(104px,19dvh,157px);flex-shrink:0;text-align:left;border-radius:22px}
+ #chefStage{width:36%;height:100%;flex-shrink:0}
+ .chefProfile{max-width:calc(64% - 50px);padding-bottom:0}
+ .chefPortrait h1{font-size:23px;margin:2px 0 4px}
+ .chefProfile p{font-size:14px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .chefProfile small,.chefLive{font-size:12px;margin:0}
+ .chefPortrait button{top:8px;right:8px}
+ .chefChat{border-radius:22px 22px 0 0;border-bottom:0}
+ #chefGreet h2{font-size:26px;margin:0 0 10px}
+ #chefGreet p{font-size:15px}
+ .chefCompose{padding:0 12px max(3px,env(safe-area-inset-bottom))}
+ #chefPrompts{margin:0 0 10px;gap:6px}
+ #chefPrompts button{padding:6px 12px}
+ .chefBottom{margin:0}.chefBottom small{max-width:47%;font-size:11px}
+ .chefBottom select{font-size:14px}
+ #chefForm{padding:6px;gap:3px}
+ .chefReply{max-width:100%}
+}
+@media(max-width:370px){.chefBar .logo{width:101px}.chefBar select{max-width:94px}}
+.chefView:has(#chefNotice:not([hidden])) #chefPrompts{display:none}
+@media(max-width:760px),(max-height:620px){
+ .chefView:has(.chefTurn) #chefPrompts,#chefPrompts{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+ #chefPrompts button{flex-shrink:0}
+}
+@media(max-height:520px){
+ .chefPortrait,.chefBottom small,#chefPrompts{display:none}.chefBar{min-height:52px}
+ .chefView #content.chefRoom{grid-template-columns:1fr}.chefBottom{height:36px}
+}
+
+
+@media(max-width:760px){
+ .chefChat{flex:1}
+ .chefBar select{min-width:97px}
+}
+@media(max-width:760px) and (min-height:655px){
+ .chefView:not(:has(.chefTurn)) #chefPrompts{display:grid;grid-template-columns:1fr 1fr}
+ #chefPrompts button{border-radius:16px;justify-content:flex-start}
+}
+@media(max-width:348px){.chefBar select{min-width:90px}}
+@media(max-height:520px){.chefRoom{gap:0}.chefChat{flex:1}}
+
+@media(max-height:520px){
+ .chefBar{min-height:50px}.chefBar .logo{width:110px}
+ .chefCompose{display:flex;flex-direction:column}.chefBottom{display:none}
+ #chefLog{padding:12px 16px}#chefNotice{margin:4px 0;max-height:32dvh}
+}
+@media(max-width:375px){#chefInput{padding:0 2px}}
+.chefPortrait button:hover{background:#ffffff14}
+.chefView[data-status=listening] [data-chef=mic]{outline:3px solid var(--pine)}
+.chefTools summary{font-size:13px;line-height:1.4}
+.chefView .chefTools>details:not([open]) summary{padding-inline:10px}
+.chefTools dl{overflow-wrap:anywhere}

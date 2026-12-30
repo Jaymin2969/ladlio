@@ -50,7 +50,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
  document.documentElement.lang=language()
  document.title=t(tab==='setup'?'start':tab)+' · PlatePulse'
  shell.innerHTML=`<div class="pp"><div class="ppHead" role="banner"><div class="ppWrap">
- <button class="ppBrand" data-tool="tab-dish">${logo}</button><nav aria-label="${t('workspace')}">${nav}</nav><div class="ppUser">${languageMenu}${button('tab-more',pic('Store',17)+'<span>'+esc(a.name)+'</span>'+pic('ChevronDown',14),'storeName')}</div></div></div>
+ <button class="ppBrand" data-tool="tab-dish">${logo}</button><nav aria-label="${t('workspace')}">${nav}</nav><div class="ppUser"><button class="chefLink" data-tool="chef" aria-label="${t('chef')}">${pic('ChefHat',19)}<span>${t('chef')}</span></button>${languageMenu}${button('tab-more',pic('Store',17)+'<span>'+esc(a.name)+'</span>'+pic('ChevronDown',14),'storeName')}</div></div></div>
  <main class="ppWrap" id="content" tabindex="-1">
  ${warning?'<p class="notice" role="alert">Storage changed or blocked. Back up this workspace and reload.</p>':''}
  <div class="ppTitle"><div><div class="eyebrow">${pic('Store',14)}${demo?t('example'):esc(a.name)}</div><h1>${t(tab==='setup'?'start':tab+'Title')}</h1></div>${tab==='setup'?'':start||button('ops',t('ops'),'secondary','LayoutDashboard')}</div>
@@ -136,7 +136,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
  function morePanel(){
   let last;try{last=localStorage.getItem('platepulse.backup.'+(demo?'sample':'mine'))}catch{}
   return `<div class="ppGrid"><div class="stack"><section class="box"><h2>${esc(a.name)}</h2>${hint(t('access'))}
-  ${[['ops','ops','LayoutDashboard'],['review','pulse','Sparkles'],['scene','scene','Boxes'],['settings','settings','Settings']].map(([op,k,i])=>button(op,t(k)+pic('ChevronRight',15),'shortcut',i)).join('')}
+  ${[['ops','ops','LayoutDashboard'],['review','pulse','Sparkles'],['chef','chef','ChefHat'],['scene','scene','Boxes'],['settings','settings','Settings']].map(([op,k,i])=>button(op,t(k)+pic('ChevronRight',15),'shortcut',i)).join('')}
   ${button(demo?(real?'real':'setup'):'demo',t(demo?(real?'back':'start'):'example'),'secondary wide','Store')}</section></div>
   <section class="box"><h2>${t('backup')}</h2>${hint(t('local'))}${row(t('last'),last?esc(last):'—')}
   ${button('backup',t('backup'),'primary wide','Download')}
@@ -167,7 +167,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    case 'demo':case 'real':tab='dish';return workspaceAction(kind)
    case 'backup':backup();if(tab==='more')render();return
    case 'ops':return go('home')
-   case 'settings':case 'scene':case 'review':return go(kind)
+   case 'chef':case 'settings':case 'scene':case 'review':return go(kind)
    case 'fill':for(const k of closeKeys)if(!$('p-'+k).value)$('p-'+k).value=0;return displayClose()
    case 'previous':$('p-opening').value=b.closes.find(r=>r.date===shiftDate(day,-1)).counted;return displayClose()
    case 'tenders':for(const k of ['cash','card','upi']){

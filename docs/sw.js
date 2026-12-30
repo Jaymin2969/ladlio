@@ -1,5 +1,5 @@
 const prefix='platepulse:'+self.registration.scope+':'
-const cacheName=prefix+'kZRvEUgLRkD7az'
+const cacheName=prefix+'E74/fxmUAJfK8d'
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
@@ -12,6 +12,21 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url)
+ const voice=new URL('voice/',self.registration.scope).href
+ if(event.request.method==='GET'&&url.href.startsWith(voice)&&!url.search){
+  // Never prefetch the optional voice on a normal visit.
+  event.respondWith((async()=>{
+   const cache=await caches.open(cacheName)
+   const saved=await cache.match(event.request)
+   if(saved)return saved
+   const response=await fetch(event.request)
+   if(response.ok&&!response.headers.get('content-type')?.includes('text/html')){
+    try{await cache.put(event.request,response.clone())}catch{}
+   }
+   return response
+  })())
+  return
+ }
  if(event.request.mode!=='navigate'||![new URL(index).pathname,new URL(self.registration.scope).pathname].includes(url.pathname))return
  event.respondWith((async()=>{
   const cache=await caches.open(cacheName)
