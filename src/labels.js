@@ -1,4 +1,7 @@
 export const copy={
+ ready:'Ready offline|ऑफ़लाइन तैयार|ઑફલાઇન તૈયાર',
+ preparing:'Preparing offline copy…|ऑफ़लाइन प्रति बन रही है…|ઑફલાઇન નકલ તૈયાર થાય છે…',
+ unavailable:'Offline restart unavailable|ऑफ़लाइन फिर खोलना संभव नहीं|ઑફલાઇન ફરી ખોલી શકાશે નહીં',
 dish:'Dish check|डिश जाँच|વાનગી તપાસ',close:'Daily close|दिन का हिसाब|દિવસનો હિસાબ',bills:'Bills due|देय बिल|બાકી બિલ',history:'History|इतिहास|ઇતિહાસ',more:'More|अन्य|વધુ',pulse:'Weekly review|साप्ताहिक समीक्षा|અઠવાડિયાની સમીક્ષા',
 dishTitle:'Dish profitability|हर प्लेट की कमाई|થાળી દીઠ કમાણી',closeTitle:'Close the day|आज का हिसाब|દિવસનો હિસાબ',billsTitle:'Cash calendar|नकदी कैलेंडर|રોકડ કેલેન્ડર',historyTitle:'Your records|आपके रिकॉर्ड|તમારા રેકોર્ડ',moreTitle:'Your restaurant|आपका रेस्तराँ|તમારું રેસ્ટોરાં',
 name:'Dish name|डिश का नाम|વાનગીનું નામ',price:'Price before tax|टैक्स से पहले कीमत|કર પહેલાંનો ભાવ',discount:'Your discount|आपकी छूट|તમારું ડિસ્કાઉન્ટ',commission:'Commission %|कमीशन %|કમિશન %',tax:'Tax on commission %|कमीशन पर टैक्स %|કમિશન પર કર %',fee:'Payment fee|भुगतान शुल्क|ચુકવણી ફી',food:'Ingredients|सामग्री|સામગ્રી',pack:'Packaging|पैकिंग|પૅકિંગ',ads:'Ads per plate|प्रति प्लेट विज्ञापन|થાળી દીઠ જાહેરાત',refund:'Refund cost|रिफंड लागत|રિફંડ ખર્ચ',

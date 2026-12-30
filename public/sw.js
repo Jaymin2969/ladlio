@@ -15,10 +15,9 @@ self.addEventListener('fetch',event=>{
  if(event.request.mode!=='navigate'||![new URL(index).pathname,new URL(self.registration.scope).pathname].includes(url.pathname))return
  event.respondWith((async()=>{
   const cache=await caches.open(cacheName)
-  try{
-   const response=await fetch(event.request)
-   if(response.ok&&response.headers.get('content-type')?.includes('text/html'))return response
-  }catch{}
-  return await cache.match(index)||Response.error()
+  // This cache belongs to one generated HTML version. A new release installs
+  // a new worker and primes its own cache before replacing the old worker.
+  const installed=await cache.match(index)
+  return installed||fetch(event.request)
  })())
 })

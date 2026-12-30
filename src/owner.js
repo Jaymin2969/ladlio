@@ -21,6 +21,11 @@ const numbers=keys=>Object.fromEntries(keys.map(k=>[k,value(k)]))
 const save=label=>`<button type="submit" class="primary">${pic('Check',16)}${t(label||'save')}</button>`
 const nameField=(key,str='')=>`<label>${t(key)}<input id="p-${key}" maxlength="60" value="${esc(str)}" pattern=".*\\S.*" required></label>`
 const dateField=(key,d,max='2100-12-31')=>`<label>${t(key)}<input id="p-${key}" type="date" required min="1900-01-01" max="${max}" value="${d}"></label>`
+let status=location.protocol==='file:'?'ready':('serviceWorker' in navigator?'preparing':'unavailable')
+export function setStatus(value){
+ status=value
+ if($('offlineReady'))$('offlineReady').textContent=t(status)
+}
 let tab='dish',day=today(),draft,working,editing=null,chart,dispose,workspace,mode='delivery',menuId=''
 export function unmount(){chart?.destroy();chart=null;dispose?.();dispose=null;window.speechSynthesis?.cancel()}
 function suggestion(a,demo){
@@ -50,7 +55,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
  ${warning?'<p class="notice" role="alert">Storage changed or blocked. Back up this workspace and reload.</p>':''}
  <div class="ppTitle"><div><div class="eyebrow">${pic('Store',14)}${demo?t('example'):esc(a.name)}</div><h1>${t(tab==='setup'?'start':tab+'Title')}</h1></div>${tab==='setup'?'':start||button('ops',t('ops'),'secondary','LayoutDashboard')}</div>
  <div id="ownerError" class="err" role="alert"></div>
- ${body()}<footer class="ppFooter">${hint(demo?t('sampleHint'):t('local'))}<div class="flex gap-3 flex-wrap">${button('ops',t('ops'),'text','LayoutDashboard')}${button('backup',t('backup'),'text','Download')}</div></footer></main></div>`
+ ${body()}<footer class="ppFooter"><div>${hint(demo?t('sampleHint'):t('local'))}<small role="status" id="offlineReady">${t(status)}</small></div><div class="flex gap-3 flex-wrap">${button('ops',t('ops'),'text','LayoutDashboard')}${button('backup',t('backup'),'text','Download')}</div></footer></main></div>`
  function dishPanel(){
   const field=k=>amount(k,draft[k],true,['tax','commission'].includes(k)?100:1e9)
   return `<div class="ppGrid">

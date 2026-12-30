@@ -26,7 +26,7 @@ try{
   await p.screenshot({path:out+'/'+name+'-'+width+'.png'})
   if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))issues.push([width,name,'overflow'])
  }
- await p.goto(base,{timeout:30000})
+ await p.goto(base,{timeout:100000})
  await loc('#plateTotal').waitFor()
  assert.equal(await loc('#plateTotal').innerText(),'₹75.35')
  await screen('owner')

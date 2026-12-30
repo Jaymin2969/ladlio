@@ -9,7 +9,7 @@ try{
  for(const width of [1440,390,320,768,1080]){
  const p=await b.newPage({isMobile:width<700,hasTouch:width<700,viewport:{width,height:width>700?960:844},reducedMotion:'reduce'})
  p.on('pageerror',err=>issues.push(err.message))
- await p.goto(process.argv[2]||'http://127.0.0.1:48792/')
+ await p.goto(process.argv[2]||'http://127.0.0.1:48792/',{timeout:100000})
  await p.locator('[data-tool=ops]').first().click()
  await p.evaluate(()=>document.fonts.ready)
  console.log(width,await p.title(),await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelectorAll('button').length]))

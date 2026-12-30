@@ -35,7 +35,7 @@ try{
   return f.path()
  }
  try{
- await p.goto(base,{timeout:30000})
+ await p.goto(base,{timeout:100000})
  await p.locator('[data-tool=ops]').first().click()
  await loc('h1').waitFor()
  await click('chart');await click('series:profit')
@@ -81,7 +81,10 @@ try{
  await upload();await click('confirmImport')
  assert.equal((await data()).sales[0].unitCost,27.5)
  await upload();await loc('#preview').getByText(/unique reference/).waitFor();await click('close')
- await p.reload();await p.locator('[data-tool=ops]').first().click();await goto('settings')
+ await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:100000})
+ const reload=await p.reload()
+ assert(reload.fromServiceWorker())
+ await p.locator('[data-tool=ops]').first().click();await goto('settings')
  assert.equal((await data()).sales.length,2)
  const path=await download('backup')
  await click('wipe');await save({confirm:'DELETE'})

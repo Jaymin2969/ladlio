@@ -1,4 +1,4 @@
-import {showOwner,unmount,resetOwner} from './owner.js'
+import {showOwner,unmount,resetOwner,setStatus} from './owner.js'
 import {receipts,invoiceFields,stress,demoBook,emptyBook,diagnostics,engineering,compare,drift,fromPOS,stockGap,prime} from './finance.js'
 import {stage,say} from './scene.js'
 import {tr} from './labels.js'
@@ -688,7 +688,11 @@ function mountScene(){
 }
 
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>notify('Offline restart unavailable. Download a copy while connected.'))
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  const worker=reg.installing
+  if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='redundant'&&!reg.active)setStatus('unavailable')})
+  return navigator.serviceWorker.ready
+ }).then(()=>setStatus('ready')).catch(()=>setStatus('unavailable'))
 }
 
 function importReceipts(){
