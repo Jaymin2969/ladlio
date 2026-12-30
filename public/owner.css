@@ -481,16 +481,14 @@
 
 /* Dish preview and guest tasting menu */
 #plateArt{width:53%;right:0;top:0;height:74%;padding:0;cursor:pointer;background:none}
-#plateArt video{width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(0deg,transparent,#000 13%);mask-composite:intersect}
+#plateArt video{width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(0deg,transparent,#000 13%);mask-composite:intersect}
 #plateArt span{border-radius:50%;background:#211b15bb;justify-content:center;width:26px;height:26px;right:10px}
 .resultText{position:relative;z-index:1;pointer-events:none}
 .menuSample{display:flex;align-items:center;gap:10px;color:#603810;text-decoration:none;font-weight:650;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:#fffaf0}
 .menuSample svg:last-child{margin-left:auto}
 #tasting{position:relative;overflow:hidden;border-radius:24px;background:#23170e;color:#fff8eb;margin-bottom:24px}
-.tastingRail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:768/340}
-.tastingRail>*{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;object-fit:cover}
-.tastingPhoto{background-image:url('__FOOD__');background-size:200% 300%;background-repeat:no-repeat}
-.tastingRail canvas{width:100%;height:100%;display:block}
+.tastingRail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;aspect-ratio:768/336}
+.tastingRail>*{width:100%;height:100%;flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;object-fit:cover}
 .tastingFoot{position:relative;isolation:isolate;padding:8px 24px 21px;background:#23170e}
 .tastingFoot:before{content:'';position:absolute;bottom:99%;left:0;right:0;height:48px;background:linear-gradient(transparent,#23170e);pointer-events:none}
 .tastingFoot small{color:#ffd28a;font-weight:650;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
@@ -520,17 +518,14 @@
 }
 #tasting .storyLink{display:flex;color:#ffcf8a;width:100%;gap:10px;background:#362618;border:0;border-radius:0;min-height:50px}
 .storyBook{background:#21160f;color:#fffaf1;width:min(94vw,800px);padding:0}
-.storyScroll{overflow-y:auto;height:min(50vw,38dvh,300px);overscroll-behavior:contain;scrollbar-color:#ffbd5a #271609}
+.storyScroll{overflow-y:auto;height:min(41vw,38dvh,350px);overscroll-behavior:contain;scrollbar-color:#ffbd5a #271609}
 .storyFrames{height:400%}
 .storyLens{position:sticky;top:0;height:25%;overflow:hidden}
-.storyLens>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.storyStill{background:url('__STORY__') 66% 0/auto 300% no-repeat}
-.storyStill:nth-child(2){background-position:66% 50%}
-.storyStill:nth-child(3){background-position:66% 100%}
+.storyLens>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .storyHead{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center;padding:12px 16px}
 .storyHead h2{color:#fff9eb;font-size:clamp(17px,4vw,27px);margin:4px auto}
 .storyHead small{color:#ffcd84}
-@media(max-height:520px){.storyStill{background-size:100% auto}.storyScroll{height:30vw;max-height:39dvh}}
+@media(max-height:520px){.storyScroll{height:min(41vw,39dvh)}}
 #tasting .storyPlay{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);min-height:44px;color:#ffd78b}
 .storyBook{padding-bottom:58px}
 .storyHead h2{overflow-wrap:anywhere}

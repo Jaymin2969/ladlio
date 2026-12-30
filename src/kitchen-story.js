@@ -1,12 +1,12 @@
 import {icon} from './icons.js'
-export const film='__PANEER__'
+import {sceneTag,playClip} from './motion.js'
 const captions=[
  ['Cut the paneer','पनीर काटें','પનીર કાપો'],
  ['Stir the gravy','ग्रेवी चलाएँ','ગ્રેવી હલાવો'],
  ['Finish with coriander','हरा धनिया डालें','કોથમીર ભભરાવો'],
  ['Ready to serve','परोसने के लिए तैयार','પીરસવા માટે તૈયાર']
 ]
-export function kitchenStory(link,finish){
+export function kitchenStory(link,finish,onOpen){
  const dialog=document.createElement('dialog')
  dialog.className='storyBook'
  dialog.setAttribute('aria-labelledby','chapter')
@@ -14,38 +14,46 @@ export function kitchenStory(link,finish){
  <button type="button" class="storyPlay"></button>
  <div class="storyScroll" tabindex="0" role="group">
  <div class="storyFrames"><div class="storyLens">
- <div class="storyStill"></div><div class="storyStill"></div><div class="storyStill"></div>
- <video muted playsinline loop preload="none" src="${film}"></video>
+ ${[8,9,10,6].map(sceneTag).join('')}
  </div></div></div>
  <div class="storyHead"><button>${icon('ArrowLeft')}</button><div><small></small><h2 id="chapter" aria-live="polite"></h2></div><button>${icon('ArrowRight')}</button></div>`
  link.after(dialog)
  const [close,play,prev,next]=dialog.querySelectorAll('button')
  const scroll=dialog.querySelector('.storyScroll'),frames=dialog.querySelector('.storyLens').children
- const video=frames[3],reduce=matchMedia('(prefers-reduced-motion: reduce)')
- video.muted=true
- let index=0,locale=0,timer
- function autoplay(on){
-  clearInterval(timer);timer=null
-  if(on){
-   if(index===3)move(0)
-   timer=setInterval(()=>{
-    if(index===3){autoplay(false);return}
-    if(!document.hidden)move(index+1)
-   },2400)
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+
+ let index=0,locale=0,running=false
+ function sync(){
+  for(let i=0;i<4;i++)playClip(frames[i],i===index&&dialog.open&&running&&!frames[i].ended&&!document.hidden,()=>autoplay(false))
+ }
+ // Advance after actual playback, including on slow connections.
+ for(const frame of frames){
+  frame.loop=false
+  frame.onended=()=>{
+   if(!running||frame!==frames[index])return
+   if(index===3)autoplay(false)
+   else move(index+1)
   }
+  frame.onerror=()=>{if(frame===frames[index])autoplay(false)}
+ }
+ function autoplay(on){
+  running=on
+  if(on&&index===3&&frames[index].ended){scroll.scrollTop=0;show()}
+  sync()
   play.textContent=on?['Pause','रोकें','રોકો'][locale]:['Play story','कहानी देखें','વાર્તા જુઓ'][locale]
  }
- play.onclick=()=>autoplay(!timer)
+ play.onclick=()=>autoplay(!running)
  for(const event of ['touchstart','wheel','keydown','pointerdown'])scroll.addEventListener(event,()=>autoplay(false),{passive:true})
  function show(){
   const p=Math.max(0,Math.min(3,scroll.scrollTop*3/(scroll.scrollHeight-scroll.clientHeight||1)))
+  const previous=index
   index=Math.round(p)
+  if(index!==previous&&frames[index].readyState)frames[index].currentTime=0
   for(let i=0;i<4;i++){
    const mix=reduce.matches?Number(i===index):Math.min(1,Math.max(0,(p-i+.82)*1.6))
    frames[i].style.opacity=i===0?1:mix
   }
-  if(index===3&&!reduce.matches&&dialog.open){if(video.paused)video.play().catch(()=>{})}
-  else video.pause()
+  sync()
   const title=dialog.querySelector('h2')
   if(title.textContent!==captions[index][locale])title.textContent=captions[index][locale]
   dialog.querySelector('small').textContent=(index+1)+' / 4'
@@ -58,14 +66,22 @@ export function kitchenStory(link,finish){
  close.onclick=()=>dialog.close()
  prev.onclick=()=>{autoplay(false);move(index-1)}
  next.onclick=()=>{autoplay(false);if(index!==3)return move(index+1);dialog.close();finish()}
- dialog.onclose=()=>{autoplay(false);video.pause()}
+ dialog.onclose=()=>{autoplay(false);onOpen(false)}
  link.onclick=()=>{
   locale=['en','hi','gu'].indexOf(document.documentElement.lang)
   dialog.querySelector('strong').textContent=link.textContent
   scroll.setAttribute('aria-label',link.textContent)
   close.setAttribute('aria-label',['Close','बंद करें','બંધ કરો'][locale])
   prev.setAttribute('aria-label',['Previous','पीछे','પાછળ'][locale])
-  dialog.showModal();scroll.scrollTop=0;show();scroll.focus();autoplay(!reduce.matches)
+  for(const frame of frames)if(frame.readyState)frame.currentTime=0
+  onOpen(true);dialog.showModal();scroll.scrollTop=0;show();scroll.focus();autoplay(!reduce.matches)
  }
- return ()=>{autoplay(false);video.pause()}
+ const preference=()=>{if(reduce.matches)autoplay(false)}
+ reduce.addEventListener('change',preference)
+ document.addEventListener('visibilitychange',sync)
+ return ()=>{
+  autoplay(false)
+  reduce.removeEventListener('change',preference)
+  document.removeEventListener('visibilitychange',sync)
+ }
 }

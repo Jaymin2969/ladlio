@@ -4,7 +4,7 @@ import {tr as t,language,choose} from './labels.js'
 import {today,shiftDate,estimate,recipeCost,money,total,currencies,validate,uid} from './model.js'
 import {plate,plateKeys,drawer,closeKeys,calendar,number,emptyBook,validateBook} from './finance.js'
 import {icon} from './icons.js'
-import {film} from './kitchen-story.js'
+import {dishArt,sceneTag,playClip} from './motion.js'
 import {say} from './scene.js'
 Chart.register(BarController,BarElement,CategoryScale,LinearScale,Tooltip)
 const $=id=>document.getElementById(id)
@@ -71,7 +71,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   </form>
   <div class="ppResults"><section class="resultCard">
   <div class="resultText"><div class="eyebrow">${t('left')}</div><strong id="plateTotal" aria-live="polite"></strong><p id="percent"></p></div>
-  <button type="button" id="plateArt" data-tool="explode" aria-label="${['Dish animation','व्यंजन का एनीमेशन','વાનગીનું એનિમેશન'][['en','hi','gu'].indexOf(language())]}" aria-pressed="false"><video muted loop playsinline preload="auto" src="${film}"></video><span aria-hidden="true"></span></button>
+  <button type="button" id="plateArt" data-tool="explode" aria-label="${['Dish animation','व्यंजन का एनीमेशन','વાનગીનું એનિમેશન'][['en','hi','gu'].indexOf(language())]}" aria-pressed="false">${sceneTag(dishArt(draft.name))}<span aria-hidden="true"></span></button>
   <div class="resultBottom">${t('variable')}${button('speak',t('voice'),'speak')}</div></section>
   <a class="menuSample" href="#menu" target="_blank" rel="noopener">${pic('BookOpen',18)} ${['Explore sample menu','नमूना मेन्यू देखें','નમૂના મેનુ જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowUpRight',17)}</a>
   <section class="box comparison"><h2>${t('compare')}</h2><div id="plateCompare"></div>
@@ -187,7 +187,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    })
    case 'explode':{
     const v=$('plateArt').querySelector('video')
-    if(v.paused)v.play().catch(()=>{});else v.pause()
+    playClip(v,v.paused)
     return
    }
    case 'speak':if(!say(t('left')+' '+$('plateTotal').textContent+'. '+t('variable'),locale()))notify(t('device'));return
@@ -243,15 +243,26 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    if(m)draft={...draft,name:m.name,price:m.price,food:recipeCost(a,m),pack:m.pack}
    render()
   }
-  const clip=$('plateArt').querySelector('video')
+  const stage=$('plateArt')
+  let clip=stage.querySelector('video')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  const setVideo=()=>{if(motion.matches)clip.pause();else clip.play().catch(()=>{})}
-  clip.muted=true
-  clip.onplay=clip.onpause=()=>{
-   clip.parentElement.setAttribute('aria-pressed',String(!clip.paused))
-   clip.nextElementSibling.textContent=clip.paused?'▶':'Ⅱ'
+  const setVideo=()=>playClip(clip,!motion.matches)
+  function bind(){
+   clip.onplay=clip.onpause=()=>{
+    stage.setAttribute('aria-pressed',String(!clip.paused))
+    stage.lastElementChild.textContent=clip.paused?'▶':'Ⅱ'
+   }
+   clip.onpause();setVideo()
   }
-  clip.onpause();setVideo()
+  bind()
+  $('p-name').onchange=e=>{
+   const art=dishArt(e.target.value)
+   if(art===Number(clip.dataset.art))return
+   clip.onplay=clip.onpause=null;clip.pause()
+   clip.outerHTML=sceneTag(art)
+   clip=stage.querySelector('video')
+   bind()
+  }
   motion.addEventListener('change',setVideo)
   dispose=()=>{motion.removeEventListener('change',setVideo);clip.pause()}
  }
