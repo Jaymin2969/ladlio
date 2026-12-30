@@ -1,4 +1,5 @@
 export const copy={
+ tables:'Table service|टेबल सेवा|ટેબલ સેવા',
  chef:'Ask chef|शेफ से पूछें|શેફને પૂછો',
  ready:'Ready offline|ऑफ़लाइन तैयार|ઑફલાઇન તૈયાર',
  preparing:'Preparing offline copy…|ऑफ़लाइन प्रति बन रही है…|ઑફલાઇન નકલ તૈયાર થાય છે…',

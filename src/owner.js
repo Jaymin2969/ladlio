@@ -136,7 +136,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
  function morePanel(){
   let last;try{last=localStorage.getItem('platepulse.backup.'+(demo?'sample':'mine'))}catch{}
   return `<div class="ppGrid"><div class="stack"><section class="box"><h2>${esc(a.name)}</h2>${hint(t('access'))}
-  ${[['ops','ops','LayoutDashboard'],['review','pulse','Sparkles'],['chef','chef','ChefHat'],['scene','scene','Boxes'],['settings','settings','Settings']].map(([op,k,i])=>button(op,t(k)+pic('ChevronRight',15),'shortcut',i)).join('')}
+  ${[['ops','ops','LayoutDashboard'],['review','pulse','Sparkles'],['chef','chef','ChefHat'],['tables','tables','QrCode'],['scene','scene','Boxes'],['settings','settings','Settings']].map(([op,k,i])=>button(op,t(k)+pic('ChevronRight',15),'shortcut',i)).join('')}
   ${button(demo?(real?'real':'setup'):'demo',t(demo?(real?'back':'start'):'example'),'secondary wide','Store')}</section></div>
   <section class="box"><h2>${t('backup')}</h2>${hint(t('local'))}${row(t('last'),last?esc(last):'—')}
   ${button('backup',t('backup'),'primary wide','Download')}
@@ -167,7 +167,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    case 'demo':case 'real':tab='dish';return workspaceAction(kind)
    case 'backup':backup();if(tab==='more')render();return
    case 'ops':return go('home')
-   case 'chef':case 'settings':case 'scene':case 'review':return go(kind)
+   case 'tables':case 'chef':case 'settings':case 'scene':case 'review':return go(kind)
    case 'fill':for(const k of closeKeys)if(!$('p-'+k).value)$('p-'+k).value=0;return displayClose()
    case 'previous':$('p-opening').value=b.closes.find(r=>r.date===shiftDate(day,-1)).counted;return displayClose()
    case 'tenders':for(const k of ['cash','card','upi']){

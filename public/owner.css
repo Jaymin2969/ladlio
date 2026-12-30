@@ -353,3 +353,113 @@
 @media(prefers-reduced-motion:no-preference){
  .largeChef .chefLive{animation:appear .24s ease-out}
 }
+
+.revCard{background:var(--pine,#14392f);color:#fffaf0;border-radius:20px;padding:16px 18px;margin:8px 0 10px;max-width:480px;font-size:14px;font-variant-numeric:tabular-nums}
+.revCard figcaption{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:13px;color:#e6eee8;font-weight:550;padding-bottom:6px}
+.revCard figcaption strong{display:block;font:540 clamp(26px,6vw,36px)/1.15 Fraunces,serif;letter-spacing:-.03em;color:#ffce9a;margin:2px 0;overflow-wrap:anywhere}
+.revLine{display:grid;grid-template-columns:minmax(48px,28%) minmax(24px,1fr) minmax(57px,auto);gap:9px;align-items:center;min-height:25px;font-size:13px;overflow-wrap:anywhere}
+.revLine i{height:8px;border-radius:6px;background:#ffffff25}
+.revLine .revNone{background:repeating-linear-gradient(120deg,#ffffff32 0 2px,transparent 2px 6px)}
+.revLine b{display:block;height:100%;background:#ffba7e;border-radius:6px;transform-origin:left}
+.revLine strong{text-align:right;font-weight:600}
+.revCard summary{cursor:pointer;padding:12px 0;color:#ffce9a}
+@media(prefers-reduced-motion:no-preference){
+ .revLine b{animation:salesIn .48s cubic-bezier(.24,.65,.2,1) both}
+ @keyframes salesIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* Table service and the diner screen share the owner palette and type. */
+#content.tableHub,#content.diner{max-width:1020px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 80px;overflow-wrap:anywhere}
+#content.diner{padding-bottom:calc(112px + env(safe-area-inset-bottom));animation:none}
+.hubNav,.tablePending,.serviceModes,.guestControls,.plateRow,.dishStep,#voiceOrder,.guestStage,#permission>div{display:flex;align-items:center;gap:10px}
+.hubNav,.tablePending,.guestControls,.plateRow{justify-content:space-between}
+.hubNav{min-height:74px;margin-bottom:8px}
+.hubNav .logo{width:clamp(105px,22vw,158px)}
+.hubNav select{width:auto;min-width:92px;margin:0 0 0 auto;font-size:16px;max-width:36%}
+.hubNav button,.serviceModes button,.diner button,.tableHub summary,.tableHub button,.scanField{min-height:44px;white-space:normal}
+.tableHub header{display:block;background:none;min-height:0;border:none;padding:12px 0 24px}
+.tableHub header h1{margin-top:6px}
+#content.tableHub h2,.menuTop h2,#checkOrder h2{font:550 26px/1.2 Fraunces,Georgia,serif;letter-spacing:-.035em}
+.hubGrid,.dinerGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.hubGrid .box{min-width:0;padding:clamp(17px,3vw,30px);border-radius:24px}
+.tableHub p,#checkOrder p{font-size:15px;color:var(--muted);line-height:1.5;margin:9px 0}
+.tableHub input,.diner input{font-size:16px}
+.tableHub summary{cursor:pointer;padding-top:13px;color:var(--pine);font-weight:650}
+.tableHub .serviceModes{gap:8px;margin:14px 0;flex-direction:column}
+.serviceModes button{margin:0;border-radius:24px;min-height:49px}
+.tableHub .err,.diner [role=alert]{color:var(--danger)}
+.scanField{position:relative;background:#e4f1e9;color:var(--pine);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:650}
+.scanField:focus-within{outline:3px solid var(--orange)}
+.scanField input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.tableQR{width:min(100%,340px);padding:5px;background:white;border-radius:12px;margin:16px auto}
+.tableQR svg{display:block;width:100%;height:auto}
+#issued,#handoff:not(:empty),#reviewTicket:not(:empty){border-top:1px solid var(--line);margin-top:20px}
+.dinerHost{position:sticky;top:10px;border-radius:25px;background:#fffefa;border:1px solid var(--line);padding:0 18px 16px;min-width:0}
+.guestStage{margin:0 -18px 0;background:linear-gradient(120deg,#68442f,#194a3b 58%,#0e392d);height:clamp(160px,28dvh,270px);border-radius:24px;overflow:hidden;color:white}
+.guestStage #chefStage{width:52%;height:100%;flex:none}
+.guestStage #chefStage+div{min-width:0;padding:0 12px 0 0;max-height:95%;overflow:auto}
+.guestStage h1{font-size:clamp(21px,3vw,32px);margin:6px 0}
+.guestStage #place{font-weight:610;color:#ffd3b4;font-size:14px}
+.guestStage #status{font-size:13px}
+.waiterTurn{margin:14px 0}
+#answer{font-size:16px;line-height:1.45}
+#question{margin:0 0 4px}
+#voiceOrder{border:1px solid #b9cec4;padding:5px;border-radius:32px;gap:6px;background:#fff}
+#voiceOrder input{border:0;min-width:0;flex:1;padding:3px;box-shadow:none;margin:0}
+#voiceOrder button,.dishStep button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;padding:0;background:var(--pine);color:white;flex-shrink:0}
+#voiceOrder #talkMic{background:#ffb889;color:var(--ink)}
+.guestControls button{color:var(--pine);font-size:14px;gap:6px}
+.guestControls [aria-pressed=true][data-waiter=hands]{background:#e2f0e8;border-radius:22px;padding:6px 9px}
+#permission{padding:10px;background:#f1f4ed;border-radius:16px;margin:5px auto}
+#permission p{margin-bottom:10px}
+#guestNotice:empty{display:none}
+#staffReturn{margin-bottom:12px}
+.menuTop{margin:10px 0 16px}
+#warning,#guestNotice{font-size:14px;line-height:1.5;color:var(--muted);margin-top:7px}
+#dishList,#checkOrder{padding:0 clamp(12px,2vw,22px);border-radius:22px;background:#fffefa;border:1px solid var(--line)}
+#checkOrder{padding-block:20px;margin-bottom:22px;background:#e8f1e9;scroll-margin:12px 0 96px}
+.plateRow{border-bottom:1px solid var(--line);padding:10px 0;min-height:50px;gap:6px}
+.plateRow:last-child{border:none}
+.plateRow>button{display:block;flex:1;text-align:left;min-width:0;padding:4px 0}
+.plateRow>button strong{font-size:17px;font-weight:650}
+.plateRow small{font-size:14px}
+.plateRow small svg{vertical-align:middle}
+.dishStep{gap:6px}
+.dishStep button{background:#e2f1e7;color:var(--pine)}
+.dishStep button:hover{color:white;background:var(--pine)}
+.dishStep strong{min-width:18px;text-align:center}
+#cartBar{position:fixed;bottom:0;left:0;right:0;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:#fffefaf5;border-top:1px solid var(--line);z-index:4;text-align:center}
+#cartBar button{max-width:510px;min-height:52px;border-radius:28px;margin:0;font-size:16px}
+.diner :focus-visible{scroll-margin-block:75px 110px}
+@media(max-width:760px){
+ .hubGrid,.dinerGrid{display:block}
+ .hubGrid .box+.box{margin-top:18px}
+ .dinerHost{position:static;margin-bottom:22px;padding-bottom:6px}
+ .hubNav{min-height:60px;gap:5px}
+ .hubNav button{font-size:13px;padding:4px}
+ .guestStage{height:clamp(146px,22dvh,215px)}
+ .guestStage #chefStage{width:48%}
+ .guestControls{gap:4px}
+ .guestControls button{font-size:13px;line-height:1.25;min-width:0}
+}
+@media(max-width:370px){
+ .hubNav button svg{display:none}
+ .hubNav .logo{width:93px}
+ .dinerHost{padding-inline:12px}
+ .guestStage{margin-inline:-12px}
+ .dishStep{gap:3px}
+}
+
+.skip:not(:focus){clip-path:inset(50%);pointer-events:none}
+#chefGreet [data-chef=tables]{align-self:flex-start;font-weight:600;min-height:44px;padding:7px 13px;border:1px solid #cedecc;border-radius:25px;color:var(--pine);margin-top:12px}
+.menuNumber{display:inline-block;text-align:center;min-width:24px;padding:2px 5px;border-radius:7px;margin-right:7px;vertical-align:2px;background:#eef0e8;font-size:13px;color:var(--pine)}
+@media(max-width:760px){
+ .revCard{padding:11px 14px}
+ .revLine{min-height:22px}
+ #chefGreet [data-chef=tables]{margin-top:5px;font-size:14px}
+}
+@media(max-height:690px) and (max-width:760px){
+ .revCard{padding:9px 11px;border-radius:14px}
+ .revLine{font-size:12px;min-height:20px}
+ .revCard figcaption strong{font-size:23px}
+}

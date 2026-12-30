@@ -15,8 +15,10 @@
     "@fontsource-variable/fraunces": "^6.0.2",
     "@tailwindcss/cli": "^4.3.5",
     "chart.js": "^4.6.4",
+    "jsqr": "1.4.0",
     "lucide": "^1.97.0",
     "papaparse": "^5.7.2",
+    "qrcode-generator": "2.0.4",
     "tailwindcss": "^4.3.5",
     "three": "^0.188.0"
   },

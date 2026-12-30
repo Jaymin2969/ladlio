@@ -1,11 +1,13 @@
+import {revenueView} from './revenue-view.js'
 import {consult} from './chef.js'
 import {microphone,speaker} from './chef-audio.js'
 import {chefPortrait} from './chef-portrait.js'
 import {icon} from './icons.js'
 import {language} from './labels.js'
 
-const labels={
+export const labels={
  back:'Go back|वापस जाएँ|પાછા જાઓ',
+ tables:'Start table service|टेबल सेवा खोलें|ટેબલ સેવા શરૂ કરો',
  title:'Ask chef|शेफ से पूछें|શેફને પૂછો',
  demo:'Sample data|उदाहरण के आँकड़े|નમૂનાના આંકડા',
  saved:'This device|इस डिवाइस पर|આ ઉપકરણ પર',
@@ -62,15 +64,16 @@ const starters=[
  'What was my profit this week?|इस हफ्ते कितना मुनाफ़ा हुआ?|આ અઠવાડિયે કેટલો નફો થયો?'
 ]
 const languages={en:'English',hi:'हिन्दी',gu:'ગુજરાતી'}
-const translate=(line,lang)=>line.split('|')[{en:0,hi:1,gu:2}[lang]]
+export const translate=(line,lang)=>line.split('|')[{en:0,hi:1,gu:2}[lang]]
 function prompts(result){
  if(!result||result.status!=='ok')return starters
+ if(result.chart)return [result.context.p.count===7?starters[0]:'Revenue for seven days|सात दिन की बिक्री|સાત દિવસનું વેચાણ','And yesterday?|और कल?|અને ગઈકાલે?',starters[3]]
  if(result.context.dish)return ['What’s its margin?|उसका मार्जिन कितना है?|એનું માર્જિન કેટલું છે?',starters[0]]
  if(['sales','profit','why'].includes(result.topic))return ['And yesterday?|और कल?|અને ગઈકાલે?',starters[1],starters[3]]
  return [starters[0],starters[3]]
 }
 
-export function showChef({a,demo,range,back,stale,esc,logo}){
+export function showChef({a,demo,range,back,tables,stale,esc,logo}){
  const $=id=>document.getElementById(id)
  let lang=language(),context={},last,output='device',state='idle',utterance,disposed=false
  const t=(key,l=lang)=>translate(labels[key],l)
@@ -88,7 +91,7 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  ${button('rotate','RotateCcw')}${button('expand','Maximize2')}</div>
  <div class="chefChat">
  <div id="chefLog" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" data-label="title">
- <div id="chefGreet"><h2 data-t="hi"></h2><p data-t="intro"></p><small data-t="privacy"></small></div></div>
+ <div id="chefGreet"><h2 data-t="hi"></h2><p data-t="intro"></p><small data-t="privacy"></small>${button('tables','QrCode',true)}</div></div>
  <div class="chefCompose"><div id="chefPrompts"></div>
  <div id="chefNotice" role="status" hidden><span id="chefNote"></span>
  <div id="chefPermission" hidden>${button('allow','Mic',true)}${button('cancel','',true)}</div>
@@ -201,15 +204,20 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
   row.className='chefTurn';row.lang=l
   row.innerHTML=`<p class="chefQuestion">${esc(value)}</p>
   <div class="chefReply">${result.heading?`<small>${esc(result.heading)}</small>`:''}
-  <p>${esc(result.text)}</p>
+  ${revenueView(result,esc)}<p>${esc(result.text)}</p>
   <div class="chefTools"><button type="button">${icon('Volume2',16)}${t('read',l)}</button>
   ${result.details.length?`<details><summary>${t('details',l)}</summary><dl>${result.details.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></details>`:''}</div></div>`
   row.querySelector('button').onclick=()=>read(result)
-  row.querySelector('details')?.addEventListener('toggle',e=>{if(e.target.open)log.scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-log.getBoundingClientRect().bottom)})
+  row.querySelector('.chefTools details')?.addEventListener('toggle',e=>{if(e.target.open)log.scrollTop+=Math.max(0,row.getBoundingClientRect().bottom-log.getBoundingClientRect().bottom)})
   log.append(row)
   if(log.children.length>31)log.children[1].remove()
   suggest()
   log.scrollTop=log.scrollHeight
+  const chart=row.querySelector('.revCard')
+  if(chart){
+   const offset=chart.getBoundingClientRect().top-log.getBoundingClientRect().top
+   if(offset<6)log.scrollTop+=offset-6
+  }
   if(spoken&&output!=='silent')read(result,true)
  }
  function speak(allow,followup=false){
@@ -244,6 +252,7 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
   const el=e.target.closest('[data-chef]')
   if(!el)return
   switch(el.dataset.chef){
+   case 'tables':return tables()
    case 'back':return back()
    case 'expand':return portrait(!view.classList.contains('largeChef'))
    case 'rotate':return scene?.turn()

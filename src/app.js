@@ -1,8 +1,11 @@
+import {showService,activeTablet} from './table-service.js'
+import {publicMenu,readInvite,submitTable} from './table.js'
+import {showGuest} from './guest.js'
 import {showOwner,unmount,resetOwner,setStatus} from './owner.js'
 import {receipts,invoiceFields,stress,demoBook,emptyBook,diagnostics,engineering,compare,drift,fromPOS,stockGap,prime} from './finance.js'
 import {showChef} from './chef-view.js'
 import {stage} from './scene.js'
-import {tr} from './labels.js'
+import {tr,language} from './labels.js'
 import {intent} from './questions.js'
 import {icon as I} from './icons.js'
 import {uid,today,shiftDate,period,daysBetween,validDate,money,total,inRange,rate,recipeCost,stock,sale,expected,contribution,summary,forecast,readCSV,csvHeader,currencies,sendOrder,closeOrder,ticketTotal,validate,initial} from './model.js'
@@ -13,9 +16,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const modal=$('modal'),shell=$('shell')
 const storeKey='ladlio.v1'
 let demo=initial('Curry Leaf Kitchen','INR',true),real,raw,offline=false,conflict=false
-try{raw=localStorage.getItem(storeKey);if(raw){real=JSON.parse(raw);validate(real)}}catch{offline=true;real=null}
+const phone=location.hash.startsWith('#table=')
+try{if(!phone)raw=localStorage.getItem(storeKey);if(raw){real=JSON.parse(raw);validate(real)}}catch{offline=true;real=null}
 let a=real||demo, page=location.hash==='#chef'?'chef':'owner',chefFrom='owner',chefDispose,range=period(7),x,prev,plan,chart='both',timer,onSubmit
 demo.owner=demoBook(demo)
+if(phone)page='phone'
+else if(activeTablet()){
+ page='tablet'
+ if(activeTablet().demo)a=demo
+}else if(location.hash==='#tables')page='tables'
+window.addEventListener('hashchange',()=>{
+ if((phone||location.hash.startsWith('#table='))&&page!=='tablet')location.reload()
+})
 let stageMode='floor',stageDispose,selectedDish
 const logo='<img class="logo" src="__WORDMARK__" alt="PlatePulse">'
 const nav={
@@ -46,7 +58,7 @@ function notify(msg){
  clearTimeout(timer);$('toast').textContent=msg;$('toast').classList.add('up')
  timer=setTimeout(()=>$('toast').classList.remove('up'),4200)
 }
-function commit(next,msg){
+function persist(next){
  validate(next)
  if(isDemo()){a=demo=next}
  else{
@@ -58,6 +70,9 @@ function commit(next,msg){
   }catch{throw Error(conflict?'Another tab saved changes. Reload before editing.':'Could not save. Free browser storage and try again.')}
   raw=data;a=real=next
  }
+}
+function commit(next,msg){
+ persist(next)
  modal.close();render();notify(isDemo()?msg+' · Demo only':msg)
 }
 function start(data,landing='home'){
@@ -68,6 +83,7 @@ function start(data,landing='home'){
  resetOwner();raw=next;real=a=data;switchPage(landing);notify(landing==='owner'?tr('saved'):'Restaurant saved in this browser')
 }
 function switchPage(key){
+ if(page==='tables'&&location.hash==='#tables')history.replaceState(null,'',location.pathname+location.search)
  if(key==='chef'&&page!=='chef')chefFrom=page
  if(page==='chef'&&location.hash==='#chef')history.replaceState(null,'',location.pathname+location.search)
  page=key;modal.close();render();window.scrollTo(0,0);$('content').focus({preventScroll:true})
@@ -78,8 +94,31 @@ function links(){
 function render(){
  chefDispose?.();chefDispose=null
  unmount();stageDispose?.();stageDispose=null
+ if(page==='phone'){
+  shell.innerHTML='<main id="content" tabindex="-1">Opening table…</main>'
+  readInvite(location.hash).then(guest=>{
+   if(guest.expires<=Date.now())throw Error()
+   chefDispose=showGuest({guest,logo,esc,demo:guest.sample===true})
+  }).catch(()=>{shell.innerHTML='<main id="content"><h1>Menu unavailable</h1><p>Ask staff for a fresh table code or use the restaurant tablet.</p></main>'})
+  return
+ }
+ if(page==='tablet'){
+  const gate=activeTablet()
+  if(!gate){page='tables';return render()}
+  const menu=publicMenu(a)
+  chefDispose=showGuest({guest:{menu,table:gate.table},gate,esc,logo,demo:isDemo(),language:language(),
+   submit:lines=>{
+    if(gate.demo!==isDemo())throw Error()
+    persist(submitTable(a,menu,gate.table,lines))
+   },exit:()=>switchPage('orders')})
+  return
+ }
+ if(page==='tables'){
+  chefDispose=showService({a,demo:isDemo(),esc,logo,go:switchPage,save:persist,begin:()=>switchPage('tablet')})
+  return
+ }
  if(page==='chef'){
-  chefDispose=showChef({a,demo:isDemo(),range,back:()=>switchPage(chefFrom),stale:()=>!isDemo()&&(offline||conflict),esc,logo})
+  chefDispose=showChef({a,demo:isDemo(),range,tables:()=>switchPage('tables'),back:()=>switchPage(chefFrom),stale:()=>!isDemo()&&(offline||conflict),esc,logo})
   return
  }
  if(page==='owner')return showOwner({a,demo:isDemo(),real,commit,notify,render,logo,go:switchPage,warning:offline||conflict,
@@ -321,6 +360,9 @@ function editor(k,id){
  }else if(k==='menu'){
   body=name('name','Dish name')+fields(amt('price','List price',''),amt('pack','Packaging per portion'))+
   amt('cost','Other food cost per portion')+hint('Use a flat cost or add ingredients below. Only include costs not already in the recipe.')+
+  sel('availability','Guest menu',['Available','Sold out','Hidden'])+
+  field('guestInfo','Public dish description and ingredient notes',row.guestInfo||'','text','maxlength="240"')+
+  hint('Guest menus share the ingredient names below, without quantities or costs. Check names and list any missing ingredients in the notes.')+
   '<h3>Ingredients per portion</h3><div id="recipe">'+(row.recipe||[]).map(ingredientLine).join('')+'</div>'+
   (a.stock.length?btn('line',I('Plus',14)+'Add ingredient row','text'):hint('Register ingredients in Inventory to build a recipe.'))+'<p id="estimate"></p>'
  }else if(k==='stock'){
@@ -520,7 +562,7 @@ modal.addEventListener('submit',e=>{
  try{onSubmit(data)}catch(err){$('error').textContent=err.message;$('error').scrollIntoView({block:'nearest'})}
 })
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
-window.addEventListener('storage',e=>{if(e.key===storeKey||e.key===null){conflict=true;if(page==='chef'&&!isDemo())render();notify('Data changed in another tab. Reload to continue.')}})
+window.addEventListener('storage',e=>{if(page==='phone')return;if(e.key===storeKey||e.key===null){conflict=true;if(page==='tablet')return;if(page==='chef'&&!isDemo())render();notify('Data changed in another tab. Reload to continue.')}})
 document.addEventListener('pointerover',e=>{
  const pt=e.target.closest('[data-tip]')
  if(!pt)return
@@ -577,7 +619,7 @@ function ask(q){
 
 function kitchen(){
  const blank=empty('No open tickets. Start a table or takeaway order.',btn('ticket','New ticket','primary'))
- return `<div class="box queueHead">${pair(a.orders.length+' open tickets',cash(total(a.orders,ticketTotal)))}${hint('This device only. Record payment here after collecting it. Open tickets enter sales and reduce inventory when paid.')}</div>
+ return `<div class="box queueHead">${go('tables','Table service · Voice & QR')}${pair(a.orders.length+' open tickets',cash(total(a.orders,ticketTotal)))}${hint('This device only. Record payment here after collecting it. Open tickets enter sales and reduce inventory when paid.')}</div>
  <div class="tickets">${a.orders.map(t=>box(esc(t.label),
   hint(esc(t.channel)+' · '+dateLabel(t.date)+' '+esc(t.time))+
   t.lines.map(r=>pair(r.qty+' × '+esc(find('menu',r.dish).name),cash(r.gross))).join('')+

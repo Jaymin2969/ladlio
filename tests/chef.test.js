@@ -104,3 +104,27 @@ test('voice spelling, short names and unsupported statistics',()=>{
  assert.equal(ask(a,'Why did sales drop today?').text.includes('510'),true)
  for(const q of ['Average order value','Did we hit our sales target?', 'what is the price of gold?','I need to pay taxes','how much money is in my bank account'])assert.equal(ask(a,q).status,'clarify',q)
 })
+
+test('revenue cards follow spoken time ranges without including cancellations, gaps or duplicate closes',()=>{
+ const a=kitchen()
+ a.sales[0].discount=20
+ const day=ask(a,'What is the revenue of today?')
+ assert.equal(day.metric,790)
+ assert.deepEqual(day.chart.points.map(p=>p.value),[580,210])
+ for(const q of ['What is the revenue of seven days?','show me a chart of revenue for 7 days','पिछले सात दिनों का रेवेन्यू','છેલ્લા સાત દિવસની આવક','And seven days?']){
+  const week=ask(a,q,day.context)
+  assert.equal(week.metric,1090,q)
+  assert.deepEqual(week.chart.points.map(p=>p.value),[null,null,null,null,null,300,790])
+  assert.equal(week.chart.points[0].day,'2026-01-28')
+ }
+ a.sales[2].discount=300
+ assert.equal(ask(a,'last 7 days sales').chart.points[5].value,0)
+ assert.equal(ask(a,'Swiggy revenue last seven days').chart.points.at(-1).value,580)
+ assert.equal(ask(a,'Revenue for unknown pasta').chart,undefined)
+ a.sales=[]
+ const closed=ask(a,'Revenue for 7 days')
+ assert.equal(closed.chart.points.at(-1).value,140)
+ assert.equal(closed.chart.source,'close')
+ a.owner.closes=[]
+ assert.equal(ask(a,'Revenue today').chart,undefined)
+})

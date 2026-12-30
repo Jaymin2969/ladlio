@@ -111,6 +111,16 @@ export function validate(a){
  const str=(v,n=160)=>ok(typeof v==='string'&&v.trim()&&v.length<=n)
  ok(a?.version===1&&currencies.includes(a.currency));str(a.name,60)
  if(a.owner)validateBook(a.owner)
+ if(a.tableInvites!==undefined){
+  ok(Array.isArray(a.tableInvites)&&a.tableInvites.length<=999)
+  const keys=new Set(),tables=new Set()
+  for(const item of a.tableInvites){
+   ok(typeof item.key==='string'&&/^[a-f0-9-]{36}$/.test(item.key)&&!keys.has(item.key))
+   ok(Number.isInteger(item.table)&&item.table>0&&item.table<=999&&!tables.has(item.table))
+   ok(Number.isSafeInteger(item.expires)&&typeof item.revision==='string'&&/^[\w-]{43}$/.test(item.revision))
+   keys.add(item.key);tables.add(item.table)
+  }
+ }
  const ids=new Set()
  for(const k of collections){
   ok(Array.isArray(a[k]))
@@ -127,7 +137,11 @@ export function validate(a){
     const usage=k==='menu'?row.recipe:row.usage
     ok(Array.isArray(usage));for(const r of usage){ok(named(a,'stock',r.id));num(r.qty,true)}
    }
-   if(k==='menu'){num(row.cost);num(row.pack)}
+   if(k==='menu'){
+    num(row.cost);num(row.pack)
+    if(row.guestInfo!==undefined)ok(typeof row.guestInfo==='string'&&row.guestInfo.length<=240)
+    if(row.availability!==undefined)ok(['Available','Sold out','Hidden'].includes(row.availability))
+   }
    if(k==='sales'){
     ok(named(a,'menu',row.dish));num(row.qty,true);ok(Number.isInteger(row.qty));str(row.channel)
     for(const f of ['gross','discount','fees','unitCost','unitPack'])num(row[f])

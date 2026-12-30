@@ -14,6 +14,8 @@ for(const name of ['dm-sans','fraunces']){
  notices+=name+'\n'+fs.readFileSync(dir+'/LICENSE','utf8')+'\n'
 }
 for(const lib of ['lucide','papaparse','three','tailwindcss','chart.js','@kurkle/color'])notices+=lib+'\n'+fs.readFileSync('node_modules/'+lib+(lib==='chart.js'?'/LICENSE.md':'/LICENSE'),'utf8')+'\n'
+notices+='\njsQR, Apache 2.0\n'+fs.readFileSync('node_modules/jsqr/LICENSE','utf8')
+notices+='\nQR Code Generator for JavaScript, Kazuhiko Arase\n'+fs.readFileSync('assets/QR.LICENSE','utf8')
 notices+='\nRocketbox chef, browser adaptation\n'+fs.readFileSync('assets/Rocketbox.LICENSE','utf8')
 notices+='\nTalking Avatar lip sync\n'+fs.readFileSync('vendor/talking-avatar/LICENSE','utf8')
 notices+='\nRestaurant environment: Warm Restaurant, Poly Haven (CC0).\n'

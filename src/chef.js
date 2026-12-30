@@ -15,7 +15,7 @@ const aliases={
  paneer:'પનીર|पनीर|panir',tikka:'ટીક્કા|ટિક્કા|टिक्का|टिका',chai:'ચા|चाय|tea',masala:'મસાલા|मसाला',chicken:'ચિકન|चिकन',biryani:'બિરયાની|બિરિયાની|बिरयानी|biriyani',
  rice:'ચોખા|भात|चावल',basmati:'બાસમતી|बासमती',butter:'બટર|बटर',naan:'નાન|नान',garlic:'ગાર્લિક|गार्लिक',dal:'દાળ|दाल',makhani:'મખની|मखनी',flour:'લોટ|आटा',cream:'ક્રીમ|क्रीम',tomato:'ટામેટા|टमाटर',coffee:'કોફી|कॉफी',pizza:'પિઝા|पिज्जा',dosa:'ઢોસા|ડોસા|डोसा',idli:'ઇડલી|इडली',burger:'બર્ગર|बर्गर',swiggy:'સ્વિગી|स्विगी',zomato:'ઝોમેટો|ઝોમૅટો|जोमैटो|ज़ोमैटो|जोमेटो'
 }
-function canonical(s){
+export function canonical(s){
  let q=' '+clean(s).replace(/-/g,' ')+' '
  for(const [k,forms] of Object.entries(aliases)){
   q=q.replace(new RegExp(' ('+forms+')(?:ની|નું|નાં|ના|માં|નો|ને)?(?= )','gu'),' '+k)
@@ -87,7 +87,7 @@ function topicOf(q){
   ['margin',/margin|માર્જિન|ટકા નફો|मार्जिन/],
   ['profit',/profit|earn|income|money did|made today|making money|loss|left after|bottom line|kept|પ્રોફિટ|પ્રોફીટ|નફ|કમાણી|ખોટ|બચત|કમાય|प्रॉफिट|प्रोफिट|कमाए|मुनाफ|फ़ायदा|फायदा|लाभ|नुकसान|कमाई|कमाया|nafo|nafa|munaf|munaaf|kamai|kamaaya/],
   ['cost',/cost|spend|expenses?|spent|ખર્ચ|ખરચ|खर्च|लागत|ख़र्च|kharch/],
-  ['sales',/sale|revenue|sell|sold|turnover|business|how did|summary|doing|વેચ|ધંધ|આવક|સેલ|કારોબાર|બિઝનેસ|બિક્રી|बिक्री|सेल|बेच|कारोबार|बिका|बिकी|बिके|धंधा|बिजनेस|vechayu|vechaan|vechan|bikri|becha|dhand/]
+  ['sales',/sale|revenue|रेवेन्यू|रेवेन्यु|राजस्व|રેવન્યુ|રેવેન્યુ|sell|sold|turnover|business|how did|summary|doing|વેચ|ધંધ|આવક|સેલ|કારોબાર|બિઝનેસ|બિક્રી|बिक्री|सेल|बेच|कारोबार|बिका|बिकी|बिके|धंधा|बिजनेस|vechayu|vechaan|vechan|bikri|becha|dhand/]
  ]
  return rules.find(([,re])=>re.test(q))?.[0]||null
 }
@@ -110,6 +110,7 @@ function resolve(a,raw,{now,context:c,range,lang}){
  const isFollow=/^(and|aur|and what|what about|how about|then|also|તે|એ|અને|તો|પણ|और|उस|इस|वही|फिर|એના|તેનો|eni|eno|iska|uska)\b|^એ|^તે|^અને|^તો|^और|^उस|^इस|its |that dish|same |that one|that item|that channel|that day|બતાવો તો/.test(q)
  const why=/why|change[d]?|drop|decreas|increas|rise|fell|down|lost|ઘટ|વધ્યો|કેમ|કયા કારણ|કેમ|शुद्ध.*घटा|क्यों|गिर|कमी|बढ़|kyu|kem/.test(q)
  let topic=topicOf(norm)||topicOf(q)
+ if(!topic&&c.topic==='sales'&&/^(?:(?:and |for |the |last |past |show me |how about |what about )*(?:seven|\d+) days?|show (?:me )?(?:a |the )?(?:chart|graph)|चार्ट दिखाओ|ચાર્ટ બતાવો)$/.test(q))topic='sales'
  const followOnly=/^((and|what about|how about|for|versus|vs|compared to|show|compare|on|in|the|aur|અને|તો|શું|और|का|की|में|का क्या|સામે) )?(today|tomorrow|yesterday|last|this|previous|aaj|kal|કાલ|આજ|ગઈ|ગઇ|પાછલા|ગયા|आज|कल|पिछल|इस महीने|\d{4}-)/.test(q)
  const comparison=why||/compared? |comparing|versus|\bvs\b|મુકાબલે|સરખામણી|તુલના|मुकाबले|तुलना|फर्क.*कल/.test(q)
  const dateRequested=/yesterday|today|tomorrow|last |this (week|month)|past |week|month|दिन|आज|कल|इस महीने|પાછલા|ગયા|આજ|કાલ|મહિન|\bkal\b|aaj|\d{4}-/.test(q)
@@ -126,7 +127,7 @@ function resolve(a,raw,{now,context:c,range,lang}){
  if(!p||p.end>now&&!['bookings','bills','prep'].includes(topic))return invalid
  const knownFoods=Object.keys(aliases).filter(k=>(' '+norm+' ').includes(' '+k+' '))
  if(!dish&&!ingredient&&!channel&&knownFoods.length&&topic!=='channels')return invalid
- if(!dish&&!channel&&(/(?:sales|profit|margin|revenue|cost|sold) (?:for|of|from|on) (?!today|yesterday|the |this |last |previous |all |my |our |[0-9]|food|each |every )/.test(norm)||/["“”]/.test(raw))&&!['cost','food','prime'].includes(topic))return invalid
+ if(!dish&&!channel&&(/(?:sales|profit|margin|revenue|cost|sold) (?:for|of|from|on) (?!today|yesterday|the |this |last |previous |past |seven days?|all |my |our |[0-9]|food|each |every )/.test(norm)||/["“”]/.test(raw))&&!['cost','food','prime'].includes(topic))return invalid
  // Keep filters narrow when a spoken item name doesn't match the menu.
  if(!dish&&['sales','profit','margin'].includes(topic)){
   const prefix=norm.match(/\b([a-z]+) (?:sales?|revenue|profit|margin)\b/)?.[1]
@@ -159,7 +160,15 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
  let heading=(channel?channel+' · ':'')+label(p),details=[],source='sales',nextDish=dish
  const add=(name,value)=>{details.push([name,String(value)])}
  const when=p.count===1&&p.end===now?t('Today','आज','આજે'):p.count===1&&p.end===shiftDate(now,-1)?t('Yesterday','कल','ગઈકાલે'):p.end===now?t('Over the last '+p.count+' days','पिछले '+p.count+' दिनों में','છેલ્લા '+p.count+' દિવસમાં'):label(p)
+ function revenueChart(){
+  const daily=p.count>1||source==='close'
+  const rows=source==='close'?new Map(inRange(book.closes,p).map(r=>[r.date,drawer(r).sales])):null
+  const points=daily?x.days.map(d=>({day:d.date,value:rows?rows.get(d.date)??null:d.records.length?d.sales:null})):
+   x.dishes.filter(d=>d.volume>0).map(d=>({label:d.name,value:d.revenue}))
+  return {source,daily,points,currency:a.currency}
+ }
  const result=(text,metric=null,status='ok',spoken=text)=>({text,metric,status,topic,lang:l,
+  ...(topic==='sales'&&status==='ok'&&Number.isFinite(metric)?{chart:revenueChart()}:{}),
   speech:spoken.replace(/ · /g,', ').replace(/ − /g,t(' minus ',' घटाकर ',' બાદ ')).replace(/ – /g,t(' to ',' से ',' થી ')),source,heading,details,context:status==='clarify'||topic==='help'?context:{p,topic:request.ask||topic,dish:nextDish,channel}})
  const missing=(message)=>result(message,null,'empty')
  const noSales=()=>missing(t('I couldn’t find sales for these dates. Add sales or choose a different period.','इन तारीखों में बिक्री दर्ज नहीं है। बिक्री जोड़ें या दूसरी तारीख पूछें।','આ તારીખોમાં વેચાણ નોંધાયું નથી. વેચાણ ઉમેરો અથવા બીજી તારીખ પૂછો.'))
