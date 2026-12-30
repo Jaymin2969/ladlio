@@ -1,3 +1,4 @@
+import {kitchenStory} from './kitchen-story.js'
 import {backupKey} from './storage.js'
 import {Chart,BarController,BarElement,CategoryScale,LinearScale,Tooltip} from 'chart.js'
 import {tr as t,language,choose} from './labels.js'
@@ -73,6 +74,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   <div class="resultText"><div class="eyebrow">${t('left')}</div><strong id="plateTotal" aria-live="polite"></strong><p id="percent"></p></div>
   <button type="button" id="plateArt" data-tool="explode" aria-label="${['Dish animation','व्यंजन का एनीमेशन','વાનગીનું એનિમેશન'][['en','hi','gu'].indexOf(language())]}" aria-pressed="false">${sceneTag(dishArt(draft.name))}<span aria-hidden="true"></span></button>
   <div class="resultBottom">${t('variable')}${button('speak',t('voice'),'speak')}</div></section>
+  <button type="button" id="ownerStory" class="menuSample">${pic('CookingPot',18)} ${['Preview cooking story','पकाने की झलक देखें','રસોઈની ઝલક જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowRight',17)}</button>
   <a class="menuSample" href="#menu" target="_blank" rel="noopener">${pic('BookOpen',18)} ${['Explore sample menu','नमूना मेन्यू देखें','નમૂના મેનુ જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowUpRight',17)}</a>
   <section class="box comparison"><h2>${t('compare')}</h2><div id="plateCompare"></div>
   <details><summary>${t('math')}</summary><div id="plateMath"></div></details></section>
@@ -246,8 +248,16 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   const stage=$('plateArt')
   let clip=stage.querySelector('video')
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
-  const setVideo=()=>playClip(clip,!motion.matches)
+  const story=$('ownerStory')
+  let storyOpen=false,resume=false
+  const setVideo=()=>playClip(clip,!motion.matches&&!storyOpen&&!document.hidden)
+  const stopStory=kitchenStory(story,()=>({art:Number(clip.dataset.art),name:$('p-name').value}),open=>{
+   storyOpen=open
+   if(open){resume=!clip.paused;clip.pause()}
+   else if(resume)setVideo()
+  })
   function bind(){
+   story.hidden=Number(clip.dataset.art)===7
    clip.onplay=clip.onpause=()=>{
     stage.setAttribute('aria-pressed',String(!clip.paused))
     stage.lastElementChild.textContent=clip.paused?'▶':'Ⅱ'
@@ -264,7 +274,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    bind()
   }
   motion.addEventListener('change',setVideo)
-  dispose=()=>{motion.removeEventListener('change',setVideo);clip.pause()}
+  dispose=()=>{stopStory();motion.removeEventListener('change',setVideo);clip.pause()}
  }
  if($('closeForm')){
   displayClose()

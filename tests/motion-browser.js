@@ -53,6 +53,17 @@ for(const engine of [chromium,webkit].filter(b=>!process.env.ENGINE||b.name()===
     el.requestVideoFrameCallback(sample)
    }))
    console.log(engine.name(),i,stats)
+   if(i<6){
+    const name=await get('.tastingFoot h2').innerText()
+    await get('.storyLink').tap()
+    assert.equal(await get('#storyName').innerText(),name)
+    for(const art of [11+i,i]){
+     await page.waitForFunction(n=>document.querySelector('.storyLens video[data-art="'+n+'"]')?.currentTime>.1,art)
+     if(art!==i)await get('.storyLens video').first().evaluate(v=>{v.currentTime=5.7})
+    }
+    await get('.storyHead button').last().tap()
+    await advancing(i)
+   }
    if(i===0||i===5)await get('#tasting').screenshot({path:dir+'/'+engine.name()+i+'.png',timeout:35000})
   }
   await get('.storyLink').tap()

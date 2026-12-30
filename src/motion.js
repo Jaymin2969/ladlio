@@ -1,5 +1,5 @@
 // Fixed, trusted media keys only. No menu text ever becomes a URL.
-export const clips=['chicken','tikka','biryani','dal','naan','chai','paneer','service','cut','simmer','finish']
+export const clips=['chicken','tikka','biryani','dal','naan','chai','paneer','service','cut','simmer','finish','masala','skewer','rice','lentils','bread','spices']
 const names=['butter chicken','paneer tikka','chicken biryani','dal makhani','garlic naan','masala chai','paneer butter masala']
 export function dishArt(name){
  const i=names.indexOf(name.toLowerCase().trim().replace(/\s+/g,' '))
@@ -26,4 +26,24 @@ export function playClip(video,on,blocked){
  if(video.paused)video.play().catch(error=>{
   if(error.name!=='AbortError'&&video.isConnected&&video.paused)blocked?.()
  })
+}
+
+// The last chapter is always the same service animation shown in the gallery.
+const prep=[
+ [11,'Stir the butter chicken','बटर चिकन चलाएँ','બટર ચિકન હલાવો'],
+ [12,'Turn the paneer skewer','पनीर की सींक घुमाएँ','પનીરની સળી ફેરવો'],
+ [13,'Lift the fragrant rice','खुशबूदार चावल उठाएँ','સુગંધિત ભાત ઉપાડો'],
+ [14,'Stir the lentils','दाल चलाएँ','દાળ હલાવો'],
+ [15,'Sprinkle garlic and herbs','लहसुन और हरा धनिया छिड़कें','લસણ અને કોથમીર ભભરાવો'],
+ [16,'Crush the spices','मसाले कूटें','મસાલા ખાંડો']
+]
+const paneer=[
+ [8,'Cut the paneer','पनीर काटें','પનીર કાપો'],
+ [9,'Stir the gravy','ग्रेवी चलाएँ','ગ્રેવી હલાવો'],
+ [10,'Finish with coriander','हरा धनिया डालें','કોથમીર ભભરાવો']
+]
+export function chapters(art){
+ const steps=art===6?paneer:prep[art]?[prep[art]]:[]
+ if(!steps.length)return []
+ return [...steps,[art,'Ready to serve','परोसने के लिए तैयार','પીરસવા માટે તૈયાર']].map(([art,...labels])=>({art,labels}))
 }

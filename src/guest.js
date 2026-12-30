@@ -8,7 +8,8 @@ import {icon} from './icons.js'
 
 import {showcase} from './showcase.js'
 const words={
- story:'How we make paneer butter masala|पनीर बटर मसाला कैसे बनता है|પનીર બટર મસાલા કેવી રીતે બને છે',
+ watching:'Cooking preview only. Your order hasn’t changed.|सिर्फ़ झलक है। आपका ऑर्डर नहीं बदला है।|આ માત્ર ઝલક છે. તમારો ઓર્ડર બદલાયો નથી.',
+ story:'Watch the chef|शेफ़ को देखें|શેફને જુઓ',
  gallery:'Swipe through dishes|व्यंजन देखें|વાનગીઓ જુઓ',
  illustration:'Illustrated menu|चित्र मेन्यू|સચિત્ર મેનુ',
  previousDish:'Previous dish|पिछला व्यंजन|પાછલી વાનગી',
@@ -20,7 +21,7 @@ const words={
  table:'Table|टेबल|ટેબલ',
  staff:'Staff|स्टाफ़|સ્ટાફ',
  hello:'What would you like?|क्या लेना चाहेंगे?|શું લેશો?',
- example:'Say “Two {dish}” or “Item {n}”. You can also ask about ingredients.|“दो {dish}” या “नंबर {n}” बोलें। सामग्री भी पूछ सकते हैं।|“બે {dish}” અથવા “નંબર {n}” કહો. સામગ્રી પણ પૂછી શકો છો.',
+ example:'Say “Two {dish}” or “Item {n}”. Try “Show me {dish}” or ask about ingredients.|“दो {dish}” या “नंबर {n}” बोलें। “{dish} दिखाओ” बोलें या सामग्री पूछें।|“બે {dish}” અથવા “નંબર {n}” કહો. “{dish} બતાવો” કહો અથવા સામગ્રી પૂછો.',
  prompt:'Order or ask about a dish…|ऑर्डर दें या सामग्री पूछें…|ઓર્ડર આપો કે સામગ્રી પૂછો…',
  menu:'Menu|मेन्यू|મેનુ',
  your:'Your order|आपका ऑर्डर|તમારો ઓર્ડર',
@@ -82,7 +83,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo,pr
  try{scene=chefPortrait($('chefStage'))}catch{}
  const gallery=showcase($('tasting'),menu.items,cash,
   i=>process('',false,{kind:'add',lines:[[i,1]]}),
-  i=>process('',false,{kind:'info',index:i}))
+  i=>process('',false,{kind:'info',index:i}),stop)
  const audio=speaker(status),mic=microphone({change:status,transcript:v=>{input.value=v},answer:q=>process(q,true)})
  scene?.meter(audio.frame)
  let sound=true
@@ -165,7 +166,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo,pr
  function hello(){
   question=''
   const d=menu.items.find(d=>!d.sold)
-  answer(t('hello')+' '+(d?t('example').replace('{n}',String(menu.items.indexOf(d)+1)).replace('{dish}',()=>d.name):t('sold')),false)
+  answer(t('hello')+' '+(d?t('example').replace('{n}',String(menu.items.indexOf(d)+1)).replaceAll('{dish}',()=>d.name):t('sold')),false)
   status('idle');paint()
  }
 
@@ -176,6 +177,15 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo,pr
   question=q;input.value=''
   const {kind,lines:items,index}=intent||parseTurn(menu,q,focus)
   if(kind==='stop'){stop();return}
+  if(kind==='watch'&&!done){
+   stop()
+   focus=index
+   review=false
+   paint()
+   if(gallery?.watch(index))answer(menu.items[index].name+' · '+t('watching'),false)
+   else{answer(info(index),spoken);$('answer').scrollIntoView({block:'nearest'})}
+   return
+  }
   const wasReview=review
   review=false
   let reply

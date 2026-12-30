@@ -8,8 +8,8 @@ for(const sub of ['docs','assets'])mkdirSync('../../'+sub+'/motion',{recursive:t
 import {clips as names} from '../../src/motion.js'
 const size={width:768,height:336,channels:3}
 for(const n of process.argv.slice(2)){
- const i=Number(n),j=i%6
- const input=await sharp(i<6?'food.webp':'more.webp').extract({left:768*(j%2)+3,top:Math.floor(j/2)*341+3,width:762,height:335}).resize(size.width,size.height,{fit:'fill'}).removeAlpha().raw().toBuffer()
+ const i=Number(n),j=i>=11?i-11:i%6
+ const input=await sharp((i<6||i>=11)?'food.webp':'more.webp').extract({left:768*(j%2)+3,top:Math.floor(j/2)*341+3,width:762,height:335}).resize(size.width,size.height,{fit:'fill'}).removeAlpha().raw().toBuffer()
  const chef=join(dir,'chef')
  if(process.env.POSES){
   for(const f of process.env.POSES.split(',')){

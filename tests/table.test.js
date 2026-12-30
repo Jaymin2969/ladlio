@@ -95,3 +95,15 @@ test('expired and malformed invites and new menu fields cannot corrupt backups',
  a.menu[0].availability='invalid'
  assert.throws(()=>validate(a))
 })
+
+test('asking to watch a dish never adds it to the order',()=>{
+ const m=publicMenu(kitchen())
+ for(const q of ['Show me masala chai','How do you make masala chai?','मसाला चाय दिखाओ','મસાલા ચા બતાવો','show me item six']){
+  assert.deepEqual(parseTurn(m,q),{kind:'watch',index:5},q)
+ }
+ m.items.push({name:"Paneer Butter Masala"})
+ assert.equal(parseTurn(m,'show me paneer').kind,'unknown')
+ assert.equal(parseTurn(m,'show me butter chicken and masala chai').kind,'unknown')
+ assert.equal(parseTurn(m,'show my order').kind,'review')
+ assert.equal(parseTurn(m,'what is in masala chai').kind,'info')
+})

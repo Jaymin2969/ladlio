@@ -103,10 +103,12 @@ Application source lives in `src` and `public`. The optional worker and its vers
 
 ### Illustrated menu
 
-Choose **Explore sample menu** on the Dish check page or open `#menu` directly. This preview uses sample data and never sends a ticket. Swipe across the dishes or use the arrow buttons, tap Ingredients, or add a dish to the order. Select the paneer story to play, scroll or step through the preparation. The last button selects the paneer dish without ordering it. Reduced motion starts the animations paused.
+Choose **Explore sample menu** on the Dish check page or open `#menu` directly. This preview uses sample data and never sends a ticket. Swipe across the dishes or use the arrow buttons, tap Ingredients, or add a dish to the order. Choose **Watch the chef** to play the selected dish’s story, scroll through it or use the arrow keys. Paneer butter masala has four chapters. Each of the other six sample dishes has a preparation and serving chapter. The final checkmark returns to the dish. The owner can use **Preview cooking story** in Dish check.
+
+Type or say “Show me masala chai”, “मसाला चाय दिखाओ” or “મસાલા ચા બતાવો” in the waiter. A preview stops hands-free listening and leaves the cart unchanged. For dishes without a matching film the waiter gives the restaurant’s dish information instead. A failed download leaves the steps available with a Retry button. Reduced motion starts the animations paused.
 
 QR and tablet menus use [original miniature-chef films](tools/brigade/) for seven dishes. Other available dishes use a covered platter without guessing the recipe. The dish name, availability, price and ingredient answers always come from the public menu data. The gallery excludes sold-out dishes. The owner's preview follows the selected dish. Movies are silent, use no camera and need no generation service. The standard site loads clips on demand and retains stills when offline. The sample paneer film is embedded.
 
-Run `OUT=test-results node tests/motion-browser.js http://127.0.0.1:49763/` to verify decoded motion, chapter playback, pause and reduced motion in mobile Chrome and WebKit.
+Run `mkdir -p test-results`, then `OUT=test-results node tests/motion-browser.js http://127.0.0.1:49763/` to verify decoded motion, chapter playback, pause and reduced motion in mobile Chrome and WebKit. Use the same command with `tests/story-browser.js` for owner previews, guest language changes, preview commands and recovery after a failed download.
 
 Run `node tests/showcase-browser.js http://127.0.0.1:49763/` against the built site with OUT set to a writable screenshot directory. The test uses Chrome and Playwright WebKit.

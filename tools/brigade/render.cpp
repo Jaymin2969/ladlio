@@ -232,6 +232,69 @@ void cook(int dish,float t){
  if(!story)tray(offer,dish,present);
  V target={322+54*beat,148+18*sway,100};
  V hand={450+24*beat,102+14*sway,64};
+ if(dish>=11){
+  // Prep shots use the same plate and lighting as their matching service shot.
+  if(dish==16){
+   // Grind spices in a small brass mortar on the worktop.
+   V base={412,255,94};
+   oval(base+V{0,30,0},{40,10,29},gold,{},.65);
+   oval(base,{52,37,42},0xbc6927,{},.5);
+   oval(base+V{0,-20,12},{57,19,45},gold,{},.7);
+   oval(base+V{0,-21,20},{49,13,38},0x492317);
+   for(int i=0;i<17;i++)oval(base+V{35*sinf(i*2),-19+5*cosf(i),55},{6,3,3},i%2?0x8d9634:0xb16c32,roll(i));
+   V tip=base+V{18*beat,-28-33*powf(.5f+.5f*sway,2),41};
+   hand=tip+V{58+10*sway,-98,0};
+   rod(tip,hand+V{11,-20,0},10,0xa45621,.3);
+   ball(tip,17,gold,.6);
+  }else if(dish==12){
+   // Turn a skewer. Char flecks and alternating peppers rotate around its axis.
+   hand={467+10*sway,141+13*beat,80};
+   rod(hand+V{26,0,0},hand+V{-230,0,0},3,0xc8bbb2,.7);
+   rod(hand+V{22,0,0},hand+V{-39,0,0},8,hair);
+   for(int i=0;i<4;i++){
+    V p=hand+V{-69-43.f*i,0,0};
+    Axes a=pitch(time*2+.35f*i);
+    oval(p,{19,23,21},0xe96516,a,.22);
+    oval(p+V{-20,0,0},{6,21,16},i%2?0x688026:0xc63d17,a,.32);
+    for(int k=0;k<9;k++){
+     float angle=k*tau/9;
+     oval(p+a*V{8*sinf(k),21*cosf(angle),19*sinf(angle)},{4,3,3},k%2?0x733218:0xffb745,a);
+    }
+   }
+  }else if(dish==15){
+   // Dust the naan with garlic and herbs from a tilted wooden spoon.
+   hand={453+21*beat,93+14*sway,92};
+   V scoop=hand+V{-119,-17,0};
+   rod(hand+V{24,3,0},scoop,6,0x944320);
+   oval(scoop,{36,12,20},0xb45d21,roll(-.35f+.25f*beat));
+   for(int i=0;i<34;i++){
+    float q=fmodf(t*1.5f+i*.381f,1),h=t-q/1.5f;
+    V p={334+21*sinf(h*tau/2)-52*q+18*sinf(i),70+14*cosf(h*tau/2)+105*q*q,110};
+    oval(p,{4,2,3},i%3?0xffdc8f:0x568a32,roll(q*8+i));
+   }
+  }else{
+   // Draw a ladle through the sauce or lift a spoonful of rice.
+   float lift=powf(.5f+.5f*sway,2);
+   target={306+46*beat,155-74*lift,96};
+   V dir=V{1,-.45f+.3f*lift,-.12f}.unit();
+   hand=target+dir*152;
+   rod(target,hand+dir*22,5,gold,.55);
+   oval(target,{42,17,27},0xad5c23,roll(-.15),.6);
+   oval(target+V{0,-7,13},{39,11,23},dish==13?0xffc157:dish==14?0x673018:0xcc4c0b,roll(-.15),.4);
+   if(dish==13||dish==14){
+    for(int i=0;i<52;i++){
+     V p=target+V{31*sinf(i*5),-13-8*cosf(i*3.8),35};
+     oval(p,{5,2.3,3},dish==13?(i%3?0xffedb4:0xffa02e):(i%3?0x492013:0x8d4d23),roll(i),.28);
+    }
+   }
+   if(dish!=13&&lift>.09){
+    V lip=target+V{-32,1,20};
+    rod(lip,lip+V{-3,74*lift,0},3.8f*lift+.5f,dish==14?0x673018:0xcf510e,.35);
+   }
+  }
+  arm(shoulder,hand,-1,0);
+  return;
+ }
  if(dish==8){ // Cutting board
   float chop=powf(.5+.5*cosf(6*time),2);
   hand={491-12*beat,77+56*chop,62};

@@ -26,6 +26,8 @@ for(const engine of [chromium,webkit]){
   assert.match(await p.innerText('#checkOrder'),/Nothing was sent/)
   await p.locator('[data-waiter=restart]').tap()
   assert.ok(await p.locator('#cartBar').isHidden())
+  await p.locator('.tastingRail').evaluate(el=>el.scrollTo({left:el.scrollWidth,behavior:'instant'}))
+  await p.waitForFunction(()=>document.querySelector('#tasting h2').textContent==='Paneer Butter Masala')
   await p.locator('.storyLink').tap()
   const chapter=p.locator('#chapter')
   assert.match(await chapter.innerText(),/Cut/)

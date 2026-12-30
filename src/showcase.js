@@ -2,10 +2,10 @@ import {kitchenStory} from './kitchen-story.js'
 import {icon} from './icons.js'
 import {menuScenes,playClip,sceneTag} from './motion.js'
 
-export function showcase(host,items,cash,add,details){
+export function showcase(host,items,cash,add,details,onWatch){
  const slides=menuScenes(items)
  if(!slides.length){host.hidden=true;return}
- const paneer=slides.findIndex(s=>s.art===6)
+ const hasStories=slides.some(s=>s.art!==7)
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  let current=0,playing=!reduce.matches,visible=false,storyOpen=false,lang,finished=false,qty
  host.innerHTML=`<div class="tastingRail" role="group" tabindex="0">${slides.map(({art})=>sceneTag(art)).join('')}</div>
@@ -13,11 +13,11 @@ export function showcase(host,items,cash,add,details){
  <div class="tastingFoot"><div class="tastingNav"><button class="backDish">${icon('ArrowLeft')}</button><span></span><button class="nextDish">${icon('ArrowRight')}</button></div>
  <small></small><h2></h2><div class="tastingActions"><button class="recipeInfo"></button><button class="tasteAdd"></button></div></div>`
  let story,stopStory
- if(paneer>=0){
+ if(hasStories){
   story=document.createElement('button')
   story.className='storyLink'
   host.append(story)
-  stopStory=kitchenStory(story,()=>move(paneer),open=>{storyOpen=open;sync()})
+  stopStory=kitchenStory(story,()=>({art:slides[current].art,name:items[slides[current].index].name}),open=>{storyOpen=open;if(open)onWatch?.();sync()})
  }
  const get=s=>host.querySelector(s),rail=get('.tastingRail'),motion=get('.motionSwitch')
  const previous=get('.backDish'),next=get('.nextDish'),order=get('.tasteAdd')
@@ -33,6 +33,7 @@ export function showcase(host,items,cash,add,details){
  function update(){
   const {index}=slides[current],d=items[index],n=qty.get(index)
   host.hidden=finished
+  if(story)story.hidden=slides[current].art===7
   if(story)story.innerHTML=icon("CookingPot",18)+lang("story")+icon("ArrowRight",16)
   get('small').textContent=lang('illustration')
   get('h2').textContent=d.name
@@ -67,6 +68,16 @@ export function showcase(host,items,cash,add,details){
  const preference=()=>{playing=!reduce.matches;update()}
  reduce.addEventListener('change',preference)
  document.addEventListener('visibilitychange',sync)
- return {paint(t,counts,done){lang=t;qty=counts;finished=done;update()},
+ function watch(index){
+  const i=slides.findIndex(s=>s.index===index)
+  if(i<0||finished||!story||slides[i].art===7)return false
+  current=i
+  rail.scrollTo({left:rail.clientWidth*i,behavior:'instant'})
+  update()
+  host.scrollIntoView({block:'center',behavior:'instant'})
+  story.click()
+  return true
+ }
+ return {watch,paint(t,counts,done){lang=t;qty=counts;finished=done;update()},
  dispose(){stopStory?.();observer.disconnect();visible=false;sync();reduce.removeEventListener('change',preference);document.removeEventListener('visibilitychange',sync)}}
 }

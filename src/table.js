@@ -30,6 +30,16 @@ export function parseTurn(menu,text,focus=null){
   const words=q.split(' ')
   return foods.filter(d=>d.key.split(' ').some(w=>words.includes(w)))
  }
+ // A preview request is read-only, even when a dish is unavailable or ambiguous.
+ const watch=s.match(/^(?:show me|show|watch|how do you make|how is) (.+?)(?: made)?$/)||s.match(/^(.+?) (?:दिखाओ|दिखाइए|कैसे बनता है|कैसे बनती है|બતાવો|કેવી રીતે બને છે)$/)
+ if(watch){
+  const query=watch[1].replace(/^the /,'')
+  const number=query.match(numbered)
+  const exact=foods.filter(d=>d.key===query)
+  const found=exact.length?exact:foods.filter(d=>d.key.split(' ').includes(query))
+  const index=number?itemIndex(number[1]):found.length===1?found[0].i:null
+  return menu.items[index]?{kind:'watch',index}:unsure
+ }
  if(inquiry){
   const number=s.match(/(?:^| )(?:(?:item|dish)(?: number)?|number|नंबर|નંબર|આઇટમ|आइटम) (\S+)$/)
   if(number)return menu.items[itemIndex(number[1])]?{kind:'info',index:itemIndex(number[1])}:unsure
