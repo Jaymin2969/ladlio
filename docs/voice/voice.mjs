@@ -1,22 +1,17 @@
 // Optional same-origin voice. Only the static files named here are requested.
 import * as ort from './ort.wasm.min.mjs'
 import {MithiEngine} from './engine.mjs'
+import {voiceFile} from './download.mjs'
 let engine,lex,ready,latest
-async function load(name){
- const r=await fetch('./'+name)
- if(!r.ok)throw Error(name+' unavailable')
- if(name.endsWith('.json'))return r.json()
- const raw=new Uint8Array(await r.arrayBuffer())
- if(raw[0]!==31||raw[1]!==139)return raw
- const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
- return new Uint8Array(await new Response(stream).arrayBuffer())
-}
 async function init(){
  ort.env.wasm.numThreads=1
  ort.env.wasm.wasmPaths={mjs:new URL('./ort-wasm-simd-threaded.mjs',import.meta.url).href}
  const files={}
- await Promise.all(['runtime.gz','lexicon.json','word_encoder.onnx.gz','reader.onnx.gz','writer_mem.onnx.gz','writer_kv.onnx.gz','decoder.onnx.gz','depth.bin.gz','voices.json','mithi.json','depth.json'].map(async name=>{
-  const data=await load(name)
+ let loaded=0
+ const names=['runtime.gz','lexicon.json','word_encoder.onnx.gz','reader.onnx.gz','writer_mem.onnx.gz','writer_kv.onnx.gz','decoder.onnx.gz','depth.bin.gz','voices.json','mithi.json','depth.json']
+ await Promise.all(names.map(async name=>{
+  const data=await voiceFile(name)
+  postMessage({id:latest,progress:++loaded,count:names.length})
   if(name==='runtime.gz')ort.env.wasm.wasmBinary=data
   else if(name==='lexicon.json')lex=data
   else files[name.replace(/\.gz$/,'')]=data

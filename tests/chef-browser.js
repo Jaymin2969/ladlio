@@ -99,7 +99,7 @@ try{
  if(issues.length)errors.push([width,issues])
  await click('clear')
  assert.equal(await loc('.chefTurn').count(),0)
- await ask('<img src=x onerror=alert(1)>')
+ await ask('<img alt="test" src=x onerror=alert(1)>')
  assert.equal(await loc('#chefLog img').count(),0)
  await click('clear')
  await ask('Which dish sold most today?')
@@ -114,7 +114,7 @@ try{
     await ask(q)
     await loc('.chefTools button').last().click()
    }
-   await p.waitForFunction(n=>pcm.length>n||document.querySelector('.chefView').dataset.status==='audioError',i,{timeout:80000})
+   await p.waitForFunction(n=>pcm.length>n||document.querySelector('.chefView').dataset.status==='audioError',i,{timeout:175000})
    const readings=await p.evaluate(()=>pcm)
    console.log('Real synthesis',i,readings[i])
    assert.ok(readings[i]?.[0]>.3&&readings[i][1]>.005)

@@ -96,12 +96,12 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  const audio=speaker(change)
  if(!audio.supported)$('chefVoice').querySelector('[value=ai]').disabled=true
  const busy=()=>['listening','starting','speaking','loading'].includes(state)
- function change(next){
+ function change(next,progress=''){
   if(disposed)return
   state=stale()?'stale':next
   scene?.mood(state)
   view.dataset.status=state
-  $('chefState').textContent=t(busy()?state:'idle')
+  $('chefState').textContent=t(busy()?state:'idle')+(progress&&state==='loading'?' '+progress:'')
   $('chefNotice').hidden=state==='idle'||busy()
   $('chefNote').textContent=t(state)
   $('chefPermission').hidden=state!=='consent'

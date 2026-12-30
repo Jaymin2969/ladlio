@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(cacheName)
    const saved=await cache.match(event.request)
-   if(saved)return saved
+   if(saved&&event.request.cache!=='reload')return saved
    const response=await fetch(event.request)
    if(response.ok&&!response.headers.get('content-type')?.includes('text/html')){
     try{await cache.put(event.request,response.clone())}catch{}

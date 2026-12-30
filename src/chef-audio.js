@@ -25,7 +25,7 @@ export function speaker(change){
   if(!supported)return
   try{ctx??=new Audio();ctx.resume().catch(()=>{})}catch{}
  }
- function timer(){clearTimeout(timeout);timeout=setTimeout(fail,65000)}
+ function timer(limit=65000){clearTimeout(timeout);timeout=setTimeout(fail,limit)}
  async function play({lang,text},neural){
   stop()
   const id=seq,v=voice(lang)
@@ -41,7 +41,7 @@ export function speaker(change){
     timer();synth.speak(u)
     return
    }
-   timer();unlock()
+   timer(160000);unlock()
    if(!ctx)throw Error()
    await ctx.resume()
    if(seq!==id)return
@@ -49,6 +49,10 @@ export function speaker(change){
    worker.onerror=()=>{if(seq===id)fail()}
    worker.onmessage=({data})=>{
     if(seq!==id||data.id!==id)return
+    if(data.progress){
+     change('loading',data.progress+'/'+data.count)
+     return
+    }
     if(data.error)return fail()
     if(data.done){finished=true;clearTimeout(timeout);if(!playing.size)stop();return}
     try{

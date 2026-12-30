@@ -1,5 +1,5 @@
 const prefix='platepulse:'+self.registration.scope+':'
-const cacheName=prefix+'E74/fxmUAJfK8d'
+const cacheName=prefix+'G6NQjJVx7+VdfK'
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
    const cache=await caches.open(cacheName)
    const saved=await cache.match(event.request)
-   if(saved)return saved
+   if(saved&&event.request.cache!=='reload')return saved
    const response=await fetch(event.request)
    if(response.ok&&!response.headers.get('content-type')?.includes('text/html')){
     try{await cache.put(event.request,response.clone())}catch{}
