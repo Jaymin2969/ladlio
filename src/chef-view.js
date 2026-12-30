@@ -18,6 +18,15 @@ const labels={
  clear:'Clear chat|बातचीत मिटाएँ|વાતચીત ભૂંસો',
  read:'Listen|सुनें|સાંભળો',
  details:'Check the numbers|हिसाब देखें|હિસાબ જુઓ',
+ talk:'Hands-free|बिना टैप किए बात करें|હાથ ખાલી રાખીને વાત કરો',
+ end:'End chat|बात रोकें|વાત બંધ કરો',
+ interrupt:'My turn|अब मैं बोलूँ|હવે હું બોલું',
+ next:'Your turn…|अब आप बोलें…|હવે તમે બોલો…',
+ startTalk:'Start talking|बात शुरू करें|વાત શરૂ કરો',
+ talkConsent:'The mic will reopen after each reply for up to five questions. Your browser may send speech to its service. Say “stop” or tap End chat at any time.|हर जवाब के बाद माइक फिर खुलेगा, अधिकतम पाँच सवाल तक। ब्राउज़र आवाज़ अपनी सेवा को भेज सकता है। रोकने के लिए “रुक जाओ” बोलें या बात रोकें दबाएँ।|દરેક જવાબ પછી માઇક ફરી ચાલુ થશે, વધુમાં વધુ પાંચ પ્રશ્નો સુધી. બ્રાઉઝર અવાજ તેની સેવાને મોકલી શકે છે. રોકવા “બસ” કહો અથવા વાત બંધ કરો દબાવો.',
+ review:'I only caught part of that. Check the words below, then tap Send.|पूरा सवाल नहीं सुन पाया। नीचे जाँचकर भेजें।|આખો પ્રશ્ન સંભળાયો નહીં. નીચે લખાણ તપાસીને મોકલો.',
+ network:'Speech recognition needs a connection here. Try again or type your question.|बोलने के लिए इंटरनेट चाहिए। फिर कोशिश करें या लिखें।|બોલવા માટે ઇન્ટરનેટ જોઈએ. ફરી પ્રયાસ કરો અથવા લખો.',
+ unsupportedLang:'This browser can’t hear this language. Use keyboard dictation or type your question.|यह भाषा यहाँ उपलब्ध नहीं है। कीबोर्ड के माइक का उपयोग करें या सवाल लिखें।|આ ભાષા અહીં ઉપલબ્ધ નથી. કીબોર્ડનું માઇક વાપરો અથવા પ્રશ્ન લખો.',
  idle:'Ready|तैयार|તૈયાર',
  starting:'Starting microphone…|माइक चालू हो रहा है…|માઇક ચાલુ થઈ રહ્યું છે…',
  listening:'Listening…|सुन रहा हूँ…|સાંભળી રહ્યો છું…',
@@ -35,6 +44,8 @@ const labels={
  noVoice:'No local voice for this language. You can still read the answer.|इस भाषा की आवाज़ उपलब्ध नहीं है। जवाब ऊपर पढ़ें।|આ ભાષાનો અવાજ ઉપલબ્ધ નથી. ઉપર જવાબ વાંચો.',
  needVoice:'No installed voice for this language. Use the free on-device voice to listen.|इस भाषा की आवाज़ नहीं मिली। सुनने के लिए मुफ़्त आवाज़ चुनें।|આ ભાષાનો અવાજ મળ્યો નથી. સાંભળવા મફત અવાજ પસંદ કરો.',
  ai:'AI voice · 13 MB|एआई आवाज़ · 13 MB|AI અવાજ · 13 MB',
+ satvik:'Satvik · 13 MB|सात्विक · 13 MB|સાત્વિક · 13 MB',
+ charvi:'Charvi · 13 MB|चार्वी · 13 MB|ચાર્વી · 13 MB',
  local:'Device voice|डिवाइस की आवाज़|ઉપકરણનો અવાજ',
  silent:'Text only|सिर्फ़ लिखित जवाब|ફક્ત લખેલો જવાબ',
  audio:'Spoken replies|बोलकर जवाब|અવાજમાં જવાબ',
@@ -75,35 +86,61 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  ${button('rotate','RotateCcw')}</div>
  <div class="chefChat">
  <div id="chefLog" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" data-label="title">
- <div id="chefGreet"><h2 data-t="hi"></h2><p data-t="intro"></p></div></div>
+ <div id="chefGreet"><h2 data-t="hi"></h2><p data-t="intro"></p><small data-t="privacy"></small></div></div>
  <div class="chefCompose"><div id="chefPrompts"></div>
  <div id="chefNotice" role="status" hidden><span id="chefNote"></span>
  <div id="chefPermission" hidden>${button('allow','Mic',true)}${button('cancel','',true)}</div>
  ${button('ai','AudioLines',true)}</div>
+ <div id="chefDuplex" hidden><span class="speechBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+ <span id="turnState"></span>${button('interrupt','Mic',true)}</div>
  <form id="chefForm">
  ${button('mic','Mic')}<input id="chefInput" autocomplete="off" enterkeyhint="send" maxlength="350" data-label="placeholder">
  <button type="submit" data-label="ask">${icon('Send',19)}</button></form>
  <div class="chefBottom"><label>${icon('Volume2',16)}<select id="chefVoice" data-label="audio">
- <option value="device" data-t="local"></option><option value="ai" data-t="ai"></option><option value="silent" data-t="silent"></option>
- </select></label><small data-t="privacy"></small></div></div>
+ <option value="device" data-t="local"></option><option value="ai" data-t="satvik"></option><option value="charvi" data-t="charvi"></option><option value="silent" data-t="silent"></option>
+ </select></label>${button('talk','AudioLines',true)}</div></div>
  </div></main></div>`
  const room=$('content'),view=room.parentElement,log=$('chefLog'),input=$('chefInput')
  const control=name=>view.querySelector(`[data-chef="${name}"]`)
  let scene
  try{scene=stage($('chefStage'),'host')}catch{ /* text, speech and controls are independent of WebGL */ }
  if(!scene){$('chefStage').innerHTML=icon('ChefHat',90);control('rotate').hidden=true}
- const mic=microphone({change,transcript:value=>{input.value=value},answer:q=>ask(q,true)})
+ let hands=false,wantsTalk=false,remaining=0,wait,deadline
+ const mic=microphone({change,transcript:value=>{input.value=value;input.scrollLeft=input.scrollWidth},answer:received})
  const audio=speaker(change)
- if(!audio.supported)$('chefVoice').querySelector('[value=ai]').disabled=true
- const busy=()=>['listening','starting','speaking','loading'].includes(state)
+ if(!audio.supported)for(const voice of ['ai','charvi'])$('chefVoice').querySelector('[value='+voice+']').disabled=true
+ const neural=()=>output==='charvi'?'charvi':output==='ai'?'satvik':false
+ scene?.meter(audio.energy)
+ const busy=()=>['listening','starting','speaking','loading','next'].includes(state)
+ function resetTalk(){
+  clearTimeout(wait);clearTimeout(deadline)
+  hands=wantsTalk=false;remaining=0
+ }
+ function voiceControls(){
+  const action=hands?'end':'talk'
+  const toggle=control('talk')
+  toggle.querySelector('span').textContent=t(action)
+  toggle.setAttribute('aria-label',t(action))
+  toggle.title=t(action)
+  toggle.setAttribute('aria-pressed',String(hands))
+  toggle.hidden=output==='silent'
+  view.classList.toggle('hands',hands)
+  $('chefDuplex').hidden=!hands
+  $('turnState').textContent=t(state)
+  control('interrupt').hidden=!['speaking','loading'].includes(state)
+ }
  function change(next,progress=''){
   if(disposed)return
   state=stale()?'stale':next
   scene?.mood(state)
   view.dataset.status=state
+  if(!busy()&&state!=='idle'&&state!=='consent')resetTalk()
+  voiceControls()
   $('chefState').textContent=t(busy()?state:'idle')+(progress&&state==='loading'?' '+progress:'')
   $('chefNotice').hidden=state==='idle'||busy()
-  $('chefNote').textContent=t(state)
+  $('chefNote').textContent=t(state==='consent'&&wantsTalk?'talkConsent':state)
+  control('allow').querySelector('span').textContent=t(wantsTalk?'startTalk':'allow')
+  control('allow').setAttribute('aria-label',t(wantsTalk?'startTalk':'allow'))
   $('chefPermission').hidden=state!=='consent'
   control('ai').hidden=state!=='needVoice'
   control('mic').innerHTML=icon(busy()?'Square':'Mic',21)
@@ -111,7 +148,28 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
   if(state==='consent')control('allow').focus({preventScroll:true})
   if(state==='stale')for(const el of room.querySelectorAll('input,button,select'))el.disabled=true
  }
- function stop(){mic.stop();audio.stop()}
+ function quiet(){clearTimeout(wait);mic.stop();audio.stop()}
+ function stop(){resetTalk();quiet()}
+ function nextTurn(){
+  if(!hands||disposed||document.hidden||stale()||!remaining||last?.status==='clarify')return stop()
+  change('next')
+  wait=setTimeout(()=>{
+   if(!hands||disposed||document.hidden||stale())return stop()
+   speak(false,true)
+  },500)
+ }
+ function received(question){
+  if(document.hidden||disposed||stale())return stop()
+  const q=question.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{M} ]/gu,'').trim()
+  if(/^(stop|stop listening|end chat|thats all|no thanks|बस|रुको|रुक जाओ|बंद करो|બસ|બંધ કરો|બસ હવે|અટકો)$/.test(q)){
+   input.value='';stop();return
+  }
+  if(hands)remaining--
+  if(last&&/^(repeat|say that again|repeat that|फिर से बताओ|दोहराओ|ફરી કહો|ફરી બોલો)$/.test(q)&&output!=='silent'){
+   input.value='';return read(last,true)
+  }
+  ask(question,true)
+ }
  function suggest(){
   $('chefPrompts').innerHTML=prompts(last).map(line=>`<button type="button" data-chef="prompt">${translate(line,lang)}</button>`).join('')
  }
@@ -124,13 +182,15 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
   }
   suggest();change('idle')
  }
- function read(result){
-  stop();utterance=result
-  audio.play(result,output==='ai')
+ function read(result,spoken=false){
+  if(!spoken)stop()
+  utterance=result
+  audio.play(result,neural(),hands?nextTurn:undefined)
  }
  function ask(value,spoken=false){
   if(disposed||!value.trim()||stale())return
-  stop();input.value=''
+  if(spoken)quiet();else stop()
+  input.value=''
   const result=consult(a,value,{lang,context,range})
   context=result.context;last=result
   const l=result.lang
@@ -148,14 +208,14 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
   if(log.children.length>31)log.children[1].remove()
   suggest()
   log.scrollTop=log.scrollHeight
-  if(spoken&&output!=='silent')read(result)
+  if(spoken&&output!=='silent')read(result,true)
  }
- function speak(allow){
-  if(output==='ai')audio.unlock()
-  mic.listen(lang,allow)
+ function speak(allow,followup=false){
+  if(neural())audio.unlock()
+  mic.listen(lang,allow,followup)
  }
  $('chefLang').onchange=e=>{stop();lang=e.target.value;refresh()}
- $('chefVoice').onchange=e=>{stop();output=e.target.value;if(output==='ai'&&last)read(last)}
+ $('chefVoice').onchange=e=>{stop();output=e.target.value;voiceControls();if(neural()&&last)read(last)}
  $('chefForm').onsubmit=e=>{e.preventDefault();ask(input.value)}
  input.oninput=stop
  view.onclick=e=>{
@@ -169,7 +229,18 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
     last=utterance=null;context={};suggest();input.focus();return
    case 'prompt':return ask(el.textContent)
    case 'mic':if(busy()||state==='consent')return stop();return speak(false)
-   case 'allow':control('mic').focus({preventScroll:true});return speak(true)
+   case 'talk':
+    if(hands||wantsTalk)return stop()
+    stop();wantsTalk=true;return change('consent')
+   case 'interrupt':
+    if(!hands)return
+    quiet();return speak(false,true)
+   case 'allow':
+    if(wantsTalk){
+     wantsTalk=false;hands=true;remaining=5
+     deadline=setTimeout(stop,120000)
+    }
+    control('mic').focus({preventScroll:true});return speak(true)
    case 'cancel':stop();return control('mic').focus()
    case 'ai':output=$('chefVoice').value='ai';return read(utterance)
   }
@@ -189,7 +260,7 @@ export function showChef({a,demo,range,back,stale,esc,logo}){
  refresh()
  return ()=>{
   viewport?.removeEventListener('resize',fit)
-  disposed=true;mic.stop();audio.dispose();scene?.()
+  resetTalk();disposed=true;mic.stop();audio.dispose();scene?.()
   document.removeEventListener('visibilitychange',visibility)
   window.removeEventListener('pagehide',stop)
  }

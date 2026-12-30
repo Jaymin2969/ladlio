@@ -23,22 +23,26 @@ try{
  p.setDefaultTimeout(12000)
  await p.addInitScript(({a,width})=>{
   if(!localStorage.getItem('ladlio.v1'))localStorage.setItem('ladlio.v1',JSON.stringify(a))
-  window.heard=[];window.pcm=[];window.spoken=[]
+  window.heard=[];window.pcm=[];window.spoken=[];window.finishedAt=0
   window.SpeechRecognition=class{
-   start(){window.rec=this;heard.push(this.lang);this.onstart()}
+   start(){window.rec=this;window.reopened=performance.now();heard.push(this.lang);this.onstart()}
    abort(){this.aborted=true}
    emit(transcript,isFinal){this.onresult({results:[{0:{transcript},isFinal}]})}
   }
   Object.defineProperty(window,'speechSynthesis',{value:{
    getVoices:()=>[{lang:'hi-IN',localService:true},{lang:'gu-IN',localService:false}],
-   speak:u=>{spoken.push(u.lang);u.onstart()},cancel:()=>{}
+   speak:u=>{window.playback=u;spoken.push(u.lang);u.onstart()},cancel:()=>{}
   }})
   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}}
   const start=AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start=function(...args){
    let peak=0
    for(const x of this.buffer.getChannelData(0))peak=Math.max(peak,Math.abs(x))
-   pcm.push([this.buffer.duration,peak])
+   const at=args[0],gap=at-finishedAt
+   pcm.push([this.buffer.duration,peak,Math.round(gap*1000)])
+   window.finishedAt=at+this.buffer.duration
+   const node=this
+   node.addEventListener('ended',()=>{window.lastEnded=performance.now()})
    return start.apply(this,args)
   }
   if(width===320){
@@ -76,6 +80,7 @@ try{
  await lang('hi')
  await click('mic')
  await p.evaluate(()=>rec.emit('और कल?',true))
+ await loc('.chefTurn').nth(1).waitFor()
  assert.match(await answer(),/560/)
  assert.deepEqual(await p.evaluate(()=>spoken),['hi-IN'])
  await click('mic')
@@ -99,6 +104,37 @@ try{
  if(issues.length)errors.push([width,issues])
  await click('clear')
  assert.equal(await loc('.chefTurn').count(),0)
+ await lang('hi')
+ await click('talk')
+ await loc('#chefPermission').waitFor()
+ await click('allow')
+ assert.equal(await loc('.chefView').getAttribute('data-status'),'listening')
+ await p.evaluate(()=>rec.emit('आज कितनी बिक्री हुई',true))
+ await loc('.chefTurn').first().waitFor()
+ assert.match(await answer(),/1,190/)
+ const turns=await p.evaluate(()=>heard.length)
+ await screen('speaking')
+ await p.evaluate(()=>playback.onend())
+ await p.waitForFunction(n=>heard.length>n,turns)
+ await p.evaluate(()=>rec.emit('और कल',true))
+ await loc('.chefTurn').nth(1).waitFor()
+ assert.match(await answer(),/560/)
+ await click('interrupt')
+ assert.equal(await loc('.chefView').getAttribute('data-status'),'listening')
+ await p.evaluate(()=>rec.emit('रुक जाओ',true))
+ await p.waitForFunction(()=>document.querySelector('.chefView').dataset.status==='idle')
+ assert.equal(await loc('.chefTurn').count(),2)
+ assert.equal(await loc('[data-chef=talk]').getAttribute('aria-pressed'),'false')
+ await click('talk');await click('allow')
+ await p.evaluate(()=>rec.emit('कल कितना मुनाफा हुआ',true))
+ await loc('.chefTurn').nth(2).waitFor()
+ await p.evaluate(()=>playback.onend())
+ const canceled=await p.evaluate(()=>heard.length)
+ await click('talk')
+ await p.waitForTimeout(750)
+ assert.equal(await p.evaluate(()=>heard.length),canceled)
+ await lang('en')
+ await click('clear')
  await ask('<img alt="test" src=x onerror=alert(1)>')
  assert.equal(await loc('#chefLog img').count(),0)
  await click('clear')
@@ -108,18 +144,31 @@ try{
  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('ladlio.v1'))),a)
  if(width===390){
   await ask('આજે કેટલું વેચાણ થયું?')
+  let sent=0
   await loc('#chefVoice').selectOption('ai')
   for(const [i,q] of ['','आज की बिक्री','Net sales today'].entries()){
    if(i){
     await ask(q)
-    await loc('.chefTools button').last().click()
+    if(i===2)await loc('#chefVoice').selectOption('charvi')
+    else await loc('.chefTools button').last().click()
    }
-   await p.waitForFunction(n=>pcm.length>n||document.querySelector('.chefView').dataset.status==='audioError',i,{timeout:175000})
-   const readings=await p.evaluate(()=>pcm)
-   console.log('Real synthesis',i,readings[i])
-   assert.ok(readings[i]?.[0]>.3&&readings[i][1]>.005)
-   await click('mic')
+   await p.waitForFunction(n=>pcm.length>n||document.querySelector('.chefView').dataset.status==='audioError',sent,{timeout:175000})
+   await p.waitForFunction(()=>['idle','audioError'].includes(document.querySelector('.chefView').dataset.status),null,{timeout:60000})
+   const readings=await p.evaluate(n=>pcm.slice(n),sent)
+   const duration=readings.reduce((sum,[seconds])=>sum+seconds,0)
+   console.log('Streaming voice',i,readings.length,'chunks',duration,'seconds, gaps in ms',readings.slice(1).map(v=>v[2]))
+   assert.ok(duration>2&&readings.length>=2&&readings.some(([,peak])=>peak>.005))
+   sent+=readings.length
   }
+  await lang('gu')
+  await click('talk');await click('allow')
+  const count=await p.evaluate(()=>heard.length)
+  await p.evaluate(()=>rec.emit('આજે કેટલું વેચાણ થયું?',true))
+  await p.waitForFunction(n=>heard.length>n,count,{timeout:45000})
+  const pause=await p.evaluate(()=>reopened-lastEnded)
+  console.log('Listening resumed',Math.round(pause),'ms after audible reply ended')
+  assert.ok(pause>=400)
+  await click('talk')
   await p.context().setOffline(true)
   await p.goto(base+'#chef')
   await p.reload()

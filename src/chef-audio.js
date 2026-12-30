@@ -7,13 +7,26 @@ export function speaker(change){
  const Audio=window.AudioContext||window.webkitAudioContext
  const supported=!!(Audio&&window.Worker&&window.DecompressionStream&&window.WebAssembly&&location.protocol!=='file:')
  let worker,ctx,timeout,seq=0,end=0,finished=false,utterance
- const playing=new Set()
+ const playing=new Map()
+ // Use the exact scheduled PCM window to drive the jaw, without mic capture.
+ function energy(){
+  if(!playing.size)return null
+  for(const [node,at] of playing){
+   const frame=Math.floor((ctx.currentTime-at)*24000)
+   if(frame<0||frame>=node.buffer.length)continue
+   const samples=node.buffer.getChannelData(0)
+   let power=0
+   for(let i=frame;i<Math.min(frame+720,samples.length);i+=6)power+=samples[i]*samples[i]
+   return Math.min(1,Math.sqrt(power/120)*12)
+  }
+  return 0
+ }
  const voice=l=>synth?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(l)).sort((a,b)=>Number(b.lang===locale[l])-Number(a.lang===locale[l]))[0]
  synth?.getVoices()
  function stop(){
   seq++;clearTimeout(timeout)
   if(utterance){utterance=null;synth?.cancel()}
-  for(const node of playing)try{node.stop()}catch{}
+  for(const node of playing.keys())try{node.stop()}catch{}
   playing.clear();end=0;finished=false
   worker?.postMessage({id:seq})
   change('idle')
@@ -26,17 +39,24 @@ export function speaker(change){
   try{ctx??=new Audio();ctx.resume().catch(()=>{})}catch{}
  }
  function timer(limit=65000){clearTimeout(timeout);timeout=setTimeout(fail,limit)}
- async function play({lang,text},neural){
+ async function play({lang,text,speech},neural,completed=()=>{}){
+  text=speech||text
   stop()
   const id=seq,v=voice(lang)
+  function ended(){
+   if(id!==seq)return
+   utterance=null
+   stop()
+   completed()
+  }
   if(!neural&&!v)return change(supported?'needVoice':'noVoice')
   change('loading')
   try{
    if(!neural){
     const u=utterance=new SpeechSynthesisUtterance(text)
-    u.voice=v;u.lang=v.lang;u.rate=.95
+    u.voice=v;u.lang=v.lang;u.rate=lang==='en'?.98:.94
     u.onstart=()=>{if(seq===id)change('speaking')}
-    u.onend=()=>{if(seq===id){utterance=null;stop()}}
+    u.onend=ended
     u.onerror=()=>{if(seq===id)fail()}
     timer();synth.speak(u)
     return
@@ -54,37 +74,37 @@ export function speaker(change){
      return
     }
     if(data.error)return fail()
-    if(data.done){finished=true;clearTimeout(timeout);if(!playing.size)stop();return}
+    if(data.done){finished=true;clearTimeout(timeout);if(!playing.size)ended();return}
     try{
      const buffer=ctx.createBuffer(1,data.audio.length,24000)
      buffer.copyToChannel(data.audio,0)
      const node=ctx.createBufferSource()
      node.buffer=buffer;node.connect(ctx.destination)
-     playing.add(node)
      node.onended=()=>{
       playing.delete(node)
-      if(seq===id&&finished&&!playing.size)stop()
+      if(seq===id&&finished&&!playing.size)ended()
      }
-     end=Math.max(end,ctx.currentTime+.025)
+     end=Math.max(end,ctx.currentTime+(end?.012:.18))
+     playing.set(node,end)
      node.start(end);end+=buffer.duration
      change('speaking');timer()
     }catch{fail()}
    }
-   worker.postMessage({id,text,lang})
+   worker.postMessage({id,text,lang,voice:neural})
   }catch{if(seq===id)fail()}
  }
- return {play,stop,unlock,supported,dispose(){stop();worker?.terminate();ctx?.close().catch(()=>{})}}
+ return {play,stop,unlock,supported,energy,dispose(){stop();worker?.terminate();ctx?.close().catch(()=>{})}}
 }
 
 export function microphone({change,transcript,answer}){
  const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition
- let recognition,timeout,seq=0,consent=false
+ let recognition,timeout,settle,seq=0,consent=false
  function stop(){
-  seq++;clearTimeout(timeout)
+  seq++;clearTimeout(timeout);clearTimeout(settle)
   const r=recognition;recognition=null
   try{r?.abort()}catch{}
  }
- async function listen(lang,allow=false){
+ async function listen(lang,allow=false,followup=false){
   stop()
   if(!Recognizer)return change('unsupported')
   const id=seq
@@ -107,21 +127,49 @@ export function microphone({change,transcript,answer}){
   }
   try{
    const r=recognition=new Recognizer()
+   let draft='',final=''
+   // The recognizer can revise a result before ending, particularly on iOS.
+   // Wait for the whole turn. Never dispatch an unfinished or aborted draft.
+   function commit(){
+    if(id!==seq)return
+    if(!final)return finish(draft?'review':'noSpeech')
+    finish('idle')
+    answer(final)
+   }
    r.lang=locale[lang];r.interimResults=true;r.continuous=false;r.maxAlternatives=1
    if(local)r.processLocally=true
-   r.onstart=()=>{if(seq===id)change('listening')}
+   r.onstart=()=>{
+    if(seq!==id)return
+    clearTimeout(timeout)
+    timeout=setTimeout(commit,followup?12000:30000)
+    change('listening')
+   }
    r.onresult=e=>{
     if(seq!==id)return
     const results=Array.from(e.results)
-    const value=results.map(x=>x[0].transcript).join(' ').trim()
-    transcript(value)
-    if(value&&results.every(x=>x.isFinal)){
-     finish('idle');answer(value)
+    if(!results.length)return
+    draft=results.map(x=>x[0].transcript).join(' ').trim()
+    final=results.every(x=>x.isFinal)?draft:''
+    transcript(draft)
+    clearTimeout(settle)
+    if(final)settle=setTimeout(commit,620)
+    else if(draft){
+     clearTimeout(timeout)
+     timeout=setTimeout(commit,14000)
     }
    }
-   r.onerror=e=>finish(['not-allowed','service-not-allowed'].includes(e.error)?'denied':e.error==='no-speech'?'noSpeech':'micError')
-   r.onend=()=>finish('noSpeech')
-   timeout=setTimeout(()=>finish('noSpeech'),30000)
+   r.onerror=e=>{
+    const error={'not-allowed':'denied','service-not-allowed':'denied','no-speech':draft?'review':'noSpeech',
+     'language-not-supported':'unsupportedLang','audio-capture':'micError',network:'network'}[e.error]
+    finish(error||'micError')
+   }
+   r.onend=()=>{
+    if(id!==seq)return
+    clearTimeout(settle)
+    if(final)settle=setTimeout(commit,130)
+    else finish(draft?'review':'noSpeech')
+   }
+   timeout=setTimeout(()=>finish('micError'),30000)
    r.start()
   }catch{finish('micError')}
  }

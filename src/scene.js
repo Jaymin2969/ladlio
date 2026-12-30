@@ -50,7 +50,7 @@ export function stage(host,mode,items=[],select=()=>{}){
  function layer(n,label){
   const g=new T.Group();root.add(g);layers.push({g,n});g.userData.id=label;return g
  }
- let hand,head,mouth,mood='idle'
+ let hand,head,mouth,meter,mood='idle'
  const eyes=[]
  if(dish){
   const bowl=layer(-.46,'Dish'),sauce=layer(-.2,'Sauce'),food=layer(.22,'Main'),leaves=layer(.68,'Garnish')
@@ -148,7 +148,8 @@ export function stage(host,mode,items=[],select=()=>{}){
    head.rotation.y=.115*Math.sin(t/960)
    head.rotation.z=listening?-.14:.025*Math.sin(t/740)
    head.rotation.x=speaking?.04*Math.sin(t/220):0
-   mouth.scale.y=speaking?.035+.068*Math.abs(Math.sin(t/93)*Math.cos(t/157)):.035
+   const opening=meter?.()??Math.abs(Math.sin(t/93)*Math.cos(t/157))
+   mouth.scale.y+=((speaking?.029+.095*opening:.029)-mouth.scale.y)*.72
    for(const eye of eyes)eye.scale.y=t%4100>3970?.012:.085
   }
   draw()
@@ -192,6 +193,7 @@ export function stage(host,mode,items=[],select=()=>{}){
   key.shadow.dispose();renderer.dispose();renderer.forceContextLoss()
  }
  release.explode=()=>{destination=destination?0:1;start()}
+ release.meter=read=>{meter=read}
  release.mood=value=>{mood=value;start()}
  release.turn=()=>{root.rotation.y+=Math.PI/4;draw()}
  return release

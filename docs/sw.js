@@ -1,5 +1,5 @@
 const prefix='platepulse:'+self.registration.scope+':'
-const cacheName=prefix+'G6NQjJVx7+VdfK'
+const cacheName=prefix+'8dlkSFa8e7Rlli'
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)

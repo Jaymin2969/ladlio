@@ -34,8 +34,14 @@ function* chunks(text,lang){
   }
   words.push([String(n),lex.digits[lang][n]])
  }
- const normalized=text.toLowerCase().replace(/(\d),(?=\d)/g,'$1').replace(/([₹$£€])\s*(\d+(?:\.\d+)?)/g,'$2 $1')
- for(const token of normalized.match(/\d+(?:\.\d+)?|[\p{L}\p{M}]+|[%₹$£€+−-]/gu)||[]){
+ // Mithi token 3 is a short comma pause. Preserve punctuation on the
+ // preceding word, so the word encoder stays aligned with the phonemes.
+ const normalized=text.toLowerCase().replace(/[-‑](?=\p{L})/gu,' ').replace(/(?<=\p{L})['’](?=\p{L})/gu,'').replace(/(\d),(?=\d)/g,'$1').replace(/([₹$£€])\s*(\d+(?:\.\d+)?)/g,'$2 $1')
+ for(const token of normalized.match(/\d+(?:\.\d+)?|[\p{L}\p{M}]+|[,.?!।%₹$£€+−-]/gu)||[]){
+  if(/[,.?!।]/u.test(token)){
+   if(words.length)words.at(-1)[2]=token===','?3:lex.dot
+   continue
+  }
   const i='%−₹$£€+'.indexOf(token)
   if(i>=0)word(names[i+5])
   else if(token==='-')word(names[6])
@@ -50,9 +56,10 @@ function* chunks(text,lang){
  while(words.length){
   const p={ids:[0],tok_word:[-1],words:[],n_groups:0}
   while(words.length&&p.ids.length+words[0][1].length<155){
-   const [w,phones]=words.shift()
+   const [w,phones,pause]=words.shift()
    if(p.n_groups){p.ids.push(lex.space);p.tok_word.push(-1)}
    p.ids.push(...phones);p.tok_word.push(...phones.map(()=>p.n_groups))
+   if(pause&&words.length){p.ids.push(pause);p.tok_word.push(p.n_groups)}
    p.words.push(w);p.n_groups++
   }
   if(!p.n_groups)throw Error('Word too long')
@@ -61,16 +68,22 @@ function* chunks(text,lang){
  }
 }
 let chain=Promise.resolve()
-self.onmessage=({data:{id,text,lang}})=>{
+self.onmessage=({data:{id,text,lang,voice}})=>{
  latest=id
  if(!text)return
  chain=chain.then(async()=>{
   await (ready??=init())
   for(const p of chunks(text,lang)){
    if(latest!==id)return
-   const {audio}=await engine.synthPiece(p,lang,'satvik',{speed:1.03})
-   if(!audio?.length||!audio.every(Number.isFinite))throw Error('Empty audio')
-   if(latest===id)postMessage({id,audio},[audio.buffer])
+   let delivered=false
+   await engine.synthPieceStream(p,lang,voice==='charvi'?'charvi':'satvik',{speed:1.01,stream_first:28},samples=>{
+    if(latest!==id||!samples.length)return
+    if(!samples.every(Number.isFinite))throw Error('Invalid audio')
+    delivered=true
+    const audio=samples.slice()
+    postMessage({id,audio},[audio.buffer])
+   },()=>latest!==id)
+   if(!delivered&&latest===id)throw Error('Empty audio')
   }
   if(latest===id)postMessage({id,done:true})
  }).catch(error=>{postMessage({id,error:String(error.message)})})

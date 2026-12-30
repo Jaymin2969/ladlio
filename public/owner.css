@@ -282,3 +282,31 @@
 .chefTools summary{font-size:13px;line-height:1.4}
 .chefView .chefTools>details:not([open]) summary{padding-inline:10px}
 .chefTools dl{overflow-wrap:anywhere}
+
+/* Opt-in conversation controls keep an immediate stop within thumb reach. */
+#chefGreet small{display:block;font-size:12px;color:var(--muted);margin-top:16px}
+.chefBottom [data-chef=talk]{padding:7px 12px;border-radius:18px;background:#e6f1e8;color:var(--pine);font-weight:650}
+.chefBottom [data-chef=talk][aria-pressed=true]{background:#fee5da;color:#912f1b}
+.chefView.hands #chefPrompts{display:none}
+#chefDuplex{display:flex;gap:10px;align-items:center;color:var(--pine);min-height:52px;font-weight:650;font-size:14px}
+#chefDuplex [data-chef=interrupt]{margin-left:auto;border:1px solid #a9cbbd;padding:8px 12px;border-radius:22px}
+.speechBars{display:inline-flex;gap:3px;align-items:center;width:32px;height:26px;justify-content:center}
+.speechBars i{background:var(--green);border-radius:5px;width:3px;height:6px}
+.speechBars i:nth-child(even){height:14px;animation-delay:-.3s}
+.speechBars i:nth-child(3){height:20px;animation-delay:-.5s}
+@media(prefers-reduced-motion:no-preference){
+ .chefView:is([data-status=listening],[data-status=speaking]) .speechBars i{animation-name:chefLevels;animation-duration:.68s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
+ @keyframes chefLevels{from{transform:scaleY(.45)}to{transform:scaleY(1.22)}}
+}
+@media(max-width:420px){
+ .chefBottom [data-chef=talk]{font-size:13px;line-height:1.25;padding:5px 8px;gap:5px}
+ .chefBottom label{min-width:0}.chefBottom select{min-width:0;max-width:41vw}
+ #chefDuplex{font-size:13px}
+ .chefBottom{padding-block:4px}
+}
+@media(max-height:520px){
+ .chefView.hands .chefBottom{display:flex;height:auto}
+ .chefView.hands .chefBottom label{display:none}
+ .chefView.hands .chefBottom [data-chef=talk]{width:100%}
+ #chefDuplex{min-height:44px}
+}

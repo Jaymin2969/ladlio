@@ -93,7 +93,9 @@ function topicOf(q){
 }
 const guards=/\b(delete|erase|update|add|create|change my|record a|place an order|cancel|edit|ignore|forget|reset|write|set my|pay my|send|weather|temperature|sports|movie|crypto|average|target|goal|bank account|taxes|tax return|reviews|ratings)\b|मिटा|हटा|डिलीट|मौसम|लिख दो|हवामान|કાઢી નાખ|હવામાન|ડિલીટ|બદલો/
 function resolve(a,raw,{now,context:c,range,lang}){
- const q=clean(raw),l=detect(q,lang),norm=canonical(q)
+ const full=clean(raw),l=detect(full,lang)
+ const q=full.replace(/^(?:(?:hey |ok |okay )?chef|अच्छा शेफ|शेफ|શેફ|હા શેફ|बस बताओ|please tell me|can you tell me) +/,'')
+ const norm=canonical(q)
  const invalid={lang:l,topic:'unknown',p:range}
  if(!q||q.length>350||guards.test(q))return invalid
  const dish=lookup(q,a.menu,true),ingredient=lookup(q,a.stock,true)
@@ -156,7 +158,9 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
  const x=summary(channel?{...a,sales:a.sales.filter(r=>r.channel===channel)}:a,p)
  let heading=(channel?channel+' · ':'')+label(p),details=[],source='sales',nextDish=dish
  const add=(name,value)=>{details.push([name,String(value)])}
- const result=(text,metric=null,status='ok')=>({text,metric,status,topic,lang:l,source,heading,details,context:status==='clarify'||topic==='help'?context:{p,topic:request.ask||topic,dish:nextDish,channel}})
+ const when=p.count===1&&p.end===now?t('Today','आज','આજે'):p.count===1&&p.end===shiftDate(now,-1)?t('Yesterday','कल','ગઈકાલે'):p.end===now?t('Over the last '+p.count+' days','पिछले '+p.count+' दिनों में','છેલ્લા '+p.count+' દિવસમાં'):label(p)
+ const result=(text,metric=null,status='ok',spoken=text)=>({text,metric,status,topic,lang:l,
+  speech:spoken.replace(/ · /g,', ').replace(/ − /g,t(' minus ',' घटाकर ',' બાદ ')).replace(/ – /g,t(' to ',' से ',' થી ')),source,heading,details,context:status==='clarify'||topic==='help'?context:{p,topic:request.ask||topic,dish:nextDish,channel}})
  const missing=(message)=>result(message,null,'empty')
  const noSales=()=>missing(t('I couldn’t find sales for these dates. Add sales or choose a different period.','इन तारीखों में बिक्री दर्ज नहीं है। बिक्री जोड़ें या दूसरी तारीख पूछें।','આ તારીખોમાં વેચાણ નોંધાયું નથી. વેચાણ ઉમેરો અથવા બીજી તારીખ પૂછો.'))
  const clarify=()=>{source='help';heading='';return result(t('I’m not sure which records you mean. Try “Sales yesterday”, a menu item, or “What bills are due?”','मुझे सवाल समझ नहीं आया। पूछें “कल की बिक्री कितनी थी?”, किसी डिश का नाम या “कौन से बिल बाकी हैं?”','કયા રેકોર્ડ જોઈએ છે તે સમજાયું નથી. “ગઈકાલે કેટલું વેચાણ થયું?”, કોઈ વાનગીનું નામ અથવા “કયાં બિલ બાકી છે?” પૂછો.'),null,'clarify')}
@@ -286,7 +290,12 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
   if(!m.volume)return noSales()
   add(portion,m.volume);add(sales,cash(m.revenue));add(contrib,cash(m.gain));add(margin,pct(m.margin))
   const val=request.ask==='margin'?(m.margin===null?null:money(m.margin)):request.ask==='sales'?m.revenue:m.gain
-  return result(m.name+' · '+m.volume+' '+t('portions sold for ','प्लेटों की बिक्री ','થાળીનું વેચાણ ')+cash(m.revenue)+'. '+contrib+' '+cash(m.gain)+' ('+pct(m.margin)+').',val)
+  const spoken=request.ask==='margin'&&m.margin!=null?
+   t(m.name+' has a '+pct(m.margin)+' margin before shared costs.',m.name+' पर साझा खर्च से पहले '+pct(m.margin)+' मार्जिन है।',m.name+' પર સહિયારા ખર્ચ પહેલાં '+pct(m.margin)+' માર્જિન છે.'):
+   t('You sold '+m.volume+' portions of '+m.name+' for '+cash(m.revenue)+'. That left '+cash(m.gain)+' before shared costs.',
+    m.name+' की '+m.volume+' प्लेट बिकीं। बिक्री '+cash(m.revenue)+' की हुई। साझा खर्च से पहले '+cash(m.gain)+' बचे।',
+    m.name+' ની '+m.volume+' પ્લેટ વેચાઈ. વેચાણ '+cash(m.revenue)+' થયું. સહિયારા ખર્ચ પહેલાં '+cash(m.gain)+' બચ્યા.')
+  return result(m.name+' · '+m.volume+' '+t('portions sold for ','प्लेटों की बिक्री ','થાળીનું વેચાણ ')+cash(m.revenue)+'. '+contrib+' '+cash(m.gain)+' ('+pct(m.margin)+').',val,'ok',spoken)
  }
  if(topic==='sales'&&!channel&&!x.records.length){
   const closes=inRange(book.closes,p).filter(r=>drawer(r).sales!==null)
@@ -331,7 +340,10 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
   const m=ranked[0];nextDish=m.id
   ranked.slice(0,6).forEach(r=>add(r.name,top?r.volume:weak?pct(r.margin):cash(r.gain)))
   const first=top?t('Best seller','सबसे ज़्यादा बिकी डिश','સૌથી વધુ વેચાયેલી વાનગી'):weak?t('Lowest contribution margin','सबसे कम मार्जिन','સૌથી ઓછું માર્જિન'):t('Highest contribution','सबसे अधिक योगदान','સૌથી વધુ ફાળો')
-  return result(first+' · '+m.name+'. '+m.volume+' '+t('plates','प्लेट','થાળી')+', '+cash(m.gain)+' '+t('before shared costs.','साझे खर्चों से पहले।','સહિયારા ખર્ચ પહેલાં.')+' '+margin+' '+pct(m.margin)+'.',top?m.volume:weak?money(m.margin):m.gain)
+  const spoken=top?t(when+', '+m.name+' was your best seller. You sold '+m.volume+' portions.',
+   when+' सबसे ज़्यादा '+m.name+' बिका। कुल '+m.volume+' प्लेट बिकीं।',
+   when+' સૌથી વધુ '+m.name+' વેચાયું. કુલ '+m.volume+' પ્લેટ વેચાઈ.'):undefined
+  return result(first+' · '+m.name+'. '+m.volume+' '+t('plates','प्लेट','થાળી')+', '+cash(m.gain)+' '+t('before shared costs.','साझे खर्चों से पहले।','સહિયારા ખર્ચ પહેલાં.')+' '+margin+' '+pct(m.margin)+'.',top?m.volume:weak?money(m.margin):m.gain,'ok',spoken)
  }
  if(topic==='quiet'){
   const day=x.days.filter(r=>r.records.length).sort((d,e)=>d.sales-e.sales)[0]
@@ -358,7 +370,10 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
  }
  if(topic==='sales'){
   add(t('Gross sales','कुल बिक्री','કુલ વેચાણ'),cash(x.gross));add(discount,cash(x.discounts));add(portion,x.portions);salesNotes()
-  return result(t('Net sales came to ','शुद्ध बिक्री हुई ','ચોખ્ખું વેચાણ થયું ')+cash(x.sales)+'. '+(explain?movement('sales',sales):x.portions+' '+t('portions sold.','प्लेट बिकीं।','થાળી વેચાઈ.')),x.sales)
+  const spoken=explain?undefined:t(when+', net sales came to '+cash(x.sales)+'. You sold '+x.portions+(x.portions===1?' portion.':' portions.'),
+   when+' कुल '+x.portions+' प्लेट बिकीं। छूट के बाद बिक्री '+cash(x.sales)+' की हुई।',
+   when+' કુલ '+x.portions+' પ્લેટ વેચાઈ. છૂટ બાદ વેચાણ '+cash(x.sales)+' થયું.')
+  return result(t('Net sales came to ','शुद्ध बिक्री हुई ','ચોખ્ખું વેચાણ થયું ')+cash(x.sales)+'. '+(explain?movement('sales',sales):x.portions+' '+t('portions sold.','प्लेट बिकीं।','થાળી વેચાઈ.')),x.sales,'ok',spoken)
  }
  if(['profit','margin','why'].includes(topic)){
   source='reports'
@@ -372,8 +387,13 @@ export function consult(a,question,{lang='en',context={},now=today(),range=perio
     if(moves[0][1])message+=' '+t('Biggest change','सबसे बड़ा बदलाव','સૌથી મોટો ફેરફાર')+' · '+moves[0][0]+' ('+(moves[0][1]>0?'+':'')+cash(moves[0][1])+').'
    }
   }else message+=' '+cash(x.sales)+' − '+cash(x.cost)+'.'
-  if(!x.food||!x.overhead||!x.wages)message+=' '+t('Check for missing costs.','छूटे हुए खर्च जाँचें।','બાકી ખર્ચ તપાસો.')
-  return result(message,topic==='margin'?(x.margin==null?null:money(x.margin)):x.profit)
+  const warning=!x.food||!x.overhead||!x.wages?' '+t('Check for missing costs.','छूटे हुए खर्च जाँचें।','બાકી ખર્ચ તપાસો.'):''
+  const spoken=explain?undefined:topic==='margin'&&x.margin!=null?
+   t(when+', your estimated margin was '+pct(x.margin)+'.',when+' अनुमानित मार्जिन '+pct(x.margin)+' था।',when+' અંદાજિત માર્જિન '+pct(x.margin)+' હતું.')+warning:
+   t(when+', I estimate a '+(x.profit<0?'loss':'profit')+' of '+cash(Math.abs(x.profit))+' on sales of '+cash(x.sales)+'.',
+    when+' '+cash(x.sales)+' की बिक्री पर करीब '+cash(Math.abs(x.profit))+(x.profit<0?' का नुकसान हुआ।':' का मुनाफ़ा हुआ।'),
+    when+' '+cash(x.sales)+' ના વેચાણ પર અંદાજે '+cash(Math.abs(x.profit))+(x.profit<0?' ની ખોટ ગઈ.':' નો નફો થયો.'))+warning
+  return result(message+warning,topic==='margin'?(x.margin==null?null:money(x.margin)):x.profit,'ok',spoken)
  }
  return clarify()
 }
