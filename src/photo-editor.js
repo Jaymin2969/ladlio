@@ -1,3 +1,4 @@
+import {reelControls,reelEditor} from './reel-editor.js'
 import {preparePhoto} from './dish-photo.js'
 import {methodFor,actions,ingredientNames} from './recipe-film.js'
 import {mountFilm} from './live-film.js'
@@ -12,6 +13,7 @@ export const photoFields=`<section id="photoEditor">
  <button type="button" id="filmPreview"></button>
  <label>Chef action<select id="chefAction"><option value="">Automatic</option><option value="stir">Stir</option><option value="brush">Brush</option><option value="pour">Pour</option><option value="finish">Finish</option></select></label>
  <p class="hint" id="filmDetails"></p>
+ ${reelControls}
  </div></section>`
 
 export function editPhoto(modal,row,stock){
@@ -19,6 +21,7 @@ export function editPhoto(modal,row,stock){
  const file=get('dishPhoto'),status=get('photoStatus'),clear=get('clearPhoto'),scene=get('photoScene')
  const preview=get('filmPreview'),action=get('chefAction'),save=modal.querySelector('[type=submit]')
  let photo=row.photo,loading=false,serial=0,clip,last,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const setRecipe=reelEditor(modal,()=>update(true))
  action.value=row.method||''
  function toggle(){
   if(!clip)return
@@ -31,14 +34,16 @@ export function editPhoto(modal,row,stock){
  function update(force=false){
   scene.hidden=clear.hidden=!photo
   get('photoEditor').querySelector('.photoChooser span').textContent=photo?'Replace dish photo':'Choose dish photo'
-  if(!photo){clip?.pause();clip=null;preview.replaceChildren();return}
+  if(!photo){if(clip)setRecipe(null);clip?.pause();clip=null;preview.replaceChildren();return}
   const recipe=Array.from(modal.querySelectorAll('.recipeRow select'),s=>({id:s.value}))
   const ingredients=ingredientNames({recipe,extraIngredients:get('f-extraIngredients').value},stock)
   const dish={photo,name:get('f-name').value,method:action.value,ingredients}
   const method=methodFor(dish)
   get('filmDetails').textContent=[actions[method][0]+' → Serve',...ingredients].join(' · ')
-  if(!force&&last===method&&clip)return
-  last=method
+  const key=JSON.stringify([method,dish.name,ingredients])
+  if(!force&&last===key&&clip)return
+  if(last!==key||force&&!clip)setRecipe(dish)
+  last=key
   clip?.pause()
   preview.innerHTML=sceneTag(-1)
   clip=preview.firstElementChild
@@ -54,7 +59,7 @@ export function editPhoto(modal,row,stock){
   try{
    const result=await preparePhoto(picked)
    if(version!==serial)return
-   photo=result
+   last=null;photo=result
    status.textContent='Preview ready. Save the dish to keep it.'
    update(true)
   }catch(e){if(version===serial)status.textContent=e.message+(photo?' Previous photo retained.':'')}

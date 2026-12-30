@@ -126,3 +126,17 @@ This feature combines the real photo with pre-rendered miniature chef movements.
 Photos count toward browser storage. Backup files contain saved photos. Use only images you are allowed to share. Hidden dishes stay out of the public menu. The photo link carries compressed copies in its URL fragment and may be too long for some messaging apps. QR codes and links have size limits. The sharing screen reports thumbnail coverage and whether the QR omits photos. Share the link or use the tablet when a QR lacks images. Anyone with a copied link may retain its contents.
 
 Run `OUT=test-results node tests/photo-browser.js http://127.0.0.1:49765/` with a local server serving docs, Chrome and Playwright WebKit. The test uses an isolated browser profile, a crop of the project's sample food image and a temporary restaurant. It does not send an order.
+
+## Cooking motion and optional video generation
+
+The normal preview works on the device without an account. Ingredient names influence the pieces in the pan and the garnish. The liquid level, ripples, bubbles and browning are animated locally. The illustrated pan and tea glass use sample cookware. They can show colours or contents that differ from the recipe. Check ingredient questions with staff.
+
+For a model-generated alternative, edit a photo dish and expand **AI cooking video**.
+
+1. Name the dish, enter its ingredients, choose the action and download the notebook. It includes five JPEG keyframes, the name and ingredient names, with no pricing or inventory quantities. Save the dish before leaving. Keep the notebook private.
+2. Review the [LTX-Video 0.9.5 model terms](https://huggingface.co/Lightricks/LTX-Video-0.9.5). Open the notebook in a CUDA environment with PyTorch and at least 30 GB of free disk. In Colab choose a GPU runtime. A hosted notebook shares the embedded data with the provider. [Free Colab capacity varies](https://research.google.com/colaboratory/faq.html). No service is contacted when you download the notebook.
+3. Run the cells in order. The experimental workflow uses five image conditions over 65 frames at 16 fps. Generation may exceed free runtime memory. Check the MP4 for invented ingredients, utensils, hands and changes to the food. The notebook can also run in a compatible local Jupyter environment. GitHub Pages does not run the model.
+4. Return to the same dish and choose a browser-playable MP4 (2–8 seconds, up to 16 MB). Review the clip before choosing **Use on this device**. Use a silent file. This approval applies immediately, separately from saving the menu form. The clip replaces preparation only. The original photo and tray animation finish the story.
+5. Clips are stored in IndexedDB in the same browser profile, outside backups and table links. Use **Remove approved clip** before changing a recipe to release its storage. Editing the photo, name, ingredients or motion changes the lookup key. A new phone uses the local animation. Browser storage limits or clearing site data can erase clips.
+
+Test with `OUT=test-results node tests/reel-browser.js http://127.0.0.1:49765/`. It verifies keyframe export, Python parsing, local video controls, approval, playback and removal using an existing sample MP4. It does not run model inference.

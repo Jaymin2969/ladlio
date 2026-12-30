@@ -1,3 +1,5 @@
+import {cookingSurface} from './cooking.js'
+import {approvedFilm} from './approved-film.js'
 import tray from '../assets/brigade/tray.json' with {type:'json'}
 import {methodFor} from './recipe-film.js'
 
@@ -16,6 +18,9 @@ function layer(name){
  sheets??=JSON.parse('__LAYERS__')
  if(!images.has(name))images.set(name,load(sheets[name]))
  return images.get(name)
+}
+function cookware(action){
+ return action==='stir'?layer('pot'):action==='pour'?layer('glass'):null
 }
 function crop(ctx,img,x,y,w,h){
  const scale=Math.max(w/img.width,h/img.height)
@@ -47,8 +52,9 @@ function backdrop(photo){
  c.scale(132,18);c.translate(585/132,299/18);c.fillStyle=floor;c.fillRect(-1,-1,2,2)
  return bg
 }
-function draw(ctx,bg,img,sprite,frame,mode,t){
+function draw(ctx,bg,img,sprite,frame,mode,t,ingredients,pan){
  ctx.drawImage(bg,0,0)
+ if(mode!=='serve')cookingSurface(ctx,img,mode,t,ingredients,pan)
  if(mode==='stir'){
   ctx.save()
   for(let i=0;i<9;i++){
@@ -73,22 +79,71 @@ function draw(ctx,bg,img,sprite,frame,mode,t){
  }
 }
 
+export async function guideFrames(dish){
+ const action=methodFor(dish)
+ const [img,sprite,pan]=await Promise.all([load(dish.photo),layer(action),cookware(action)])
+ const bg=backdrop(img)
+ const c=document.createElement('canvas')
+ c.width=768;c.height=336
+ return [.15,1.15,2.25,3.15,3.98].map(t=>{
+  draw(c.getContext('2d'),bg,img,sprite,Math.floor(t*16)%32,action,t,dish.ingredients,pan)
+  return c.toDataURL('image/jpeg',.9)
+ })
+}
+
 // One media interface for the menu rail, editor and chapter player.
 export function mountFilm(el,dish,chapter){
  const canvas=el.querySelector('canvas')
  const ctx=canvas.getContext('2d')
  const action=methodFor(dish)
+ let movie,blocked=false
+ if(chapter!=='serve')approvedFilm(dish).then(file=>{
+  if(!file||!el.isConnected)return
+  movie=document.createElement('video')
+  movie.preload='auto'
+  movie.className='approvedMovie'
+  movie.muted=true;movie.playsInline=true
+  movie.style.opacity='0'
+  el.append(movie)
+  // A data URL also supports WebKit's range reads after a storage round-trip.
+  const reader=new FileReader()
+  reader.onload=()=>{
+   if(!el.isConnected)return
+   movie.src=reader.result
+   movie.load()
+   blocked=false
+  }
+  reader.readAsDataURL(file)
+ }).catch(()=>{})
  const duration=chapter?(chapter==='serve'?3:4):7
- let time=0,raf=0,last=0,ready=false,frameKey='',img,bg,prep,serve
+ let time=0,raf=0,last=0,ready=false,frameKey='',img,bg,prep,serve,pan
  el.paused=true;el.ended=false;el.loop=true;el.readyState=0
  function paint(){
   if(!ready)return
   const mode=chapter||(time<4?action:'serve')
   const serving=chapter?Math.min(time,1.8):time-4
   const frame=mode==='serve'?Math.min(47,Math.floor(serving*16)):Math.floor(time*16)%32
+  if(movie?.hasAttribute('src')){
+   if(mode==='serve'){movie.pause();movie.style.opacity='0'}
+   else{
+    if(movie.paused&&!el.paused&&!blocked){
+     movie.play().catch(err=>{if(err.name!=='AbortError')blocked=true})
+    }
+    if(movie.readyState>=1&&movie.duration>0){
+     const position=time*movie.duration/4
+     movie.playbackRate=movie.duration/4
+     if(!movie.seeking&&Math.abs(movie.currentTime-position)>(blocked||el.paused ? .06 : .28))
+      movie.currentTime=Math.min(movie.duration-.01,position)
+     if(movie.readyState>=2&&!movie.error){
+      movie.style.opacity='1'
+      return
+     }
+    }
+   }
+  }
   if(frameKey===mode+frame)return
   frameKey=mode+frame
-  draw(ctx,bg,img,mode==='serve'?serve:prep,frame,mode,time)
+  draw(ctx,bg,img,mode==='serve'?serve:prep,frame,mode,time,dish.ingredients,pan)
  }
  Object.defineProperty(el,'currentTime',{configurable:true,get:()=>time,set:v=>{time=v;el.ended=false;paint()}})
  function tick(now){
@@ -107,14 +162,14 @@ export function mountFilm(el,dish,chapter){
  }
  el.pause=()=>{
   if(el.paused)return
-  cancelAnimationFrame(raf);el.paused=true;el.dispatchEvent(new Event('pause'))
+  movie?.pause();cancelAnimationFrame(raf);el.paused=true;el.dispatchEvent(new Event('pause'))
  }
  el.play=()=>{
   if(!el.paused)return
   el.paused=false;last=performance.now();raf=requestAnimationFrame(tick);el.dispatchEvent(new Event('play'))
  }
- Promise.all([load(dish.photo),layer(action),layer('serve')]).then(([photo,first,second])=>{
+ Promise.all([load(dish.photo),layer(action),layer('serve'),cookware(action)]).then(([photo,first,second,utensil])=>{
   if(!el.isConnected)return
-  img=photo;bg=backdrop(img);prep=first;serve=second;ready=true;el.readyState=4;paint()
+  img=photo;bg=backdrop(img);prep=first;serve=second;pan=utensil;ready=true;el.readyState=4;paint()
  }).catch(()=>{el.pause();el.dispatchEvent(new Event('error'))})
 }

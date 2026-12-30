@@ -527,7 +527,7 @@ function act(code,el){
   }
   case 'wipe':return dialog('Remove saved restaurant?',hint('Make a backup first. This permanently deletes '+esc(real.name)+' and all its records from this browser. Type DELETE to continue.')+field('confirm','Confirmation'),'Remove restaurant',d=>{
    if(d.confirm!=='DELETE'||conflict||localStorage.getItem(storeKey)!==raw)throw Error('Check the confirmation or reload after changes.')
-   localStorage.removeItem(storeKey);raw=null;real=null;resetOwner();a=demo;switchPage('home')
+   localStorage.removeItem(storeKey);try{indexedDB.deleteDatabase('kesarbell-local-films')}catch{}raw=null;real=null;resetOwner();a=demo;switchPage('home')
   })
   case 'notices':return dialog('Open-source notices','<pre style="white-space:pre-wrap">'+esc($('licences').content.textContent)+'</pre>')
   case 'backup':

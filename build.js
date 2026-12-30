@@ -72,7 +72,7 @@ const motion=Object.fromEntries(clips.map(name=>{
  const movie=portable||name==='paneer'?embed('docs/'+path,'video/mp4'):path+'?v='+tag
  return [name,{poster,movie}]
 }))
-const layers=Object.fromEntries(['stir','pour','finish','brush','serve'].map(name=>[name,embed('assets/brigade/'+name+'.webp','image/webp')]))
+const layers=Object.fromEntries(['stir','pour','finish','brush','serve','pot','glass'].map(name=>[name,embed('assets/brigade/'+name+'.webp','image/webp')]))
 const script=code.replace(/["']__LAYERS__["']/,()=>JSON.stringify(JSON.stringify(layers))).replace(/["']__CLIPS__["']/,()=>JSON.stringify(JSON.stringify(motion))).replace('__CHEF_ATLAS__',embed('assets/chef-atlas.webp','image/webp')).replace('__CHEF_GLB__',()=>fs.readFileSync('assets/chef.glb').toString('base64')).replace(/^[ \t]+/gm,indent=>indent.replaceAll('\t','  ')).replace(/[ \t]+$/gm,'').replace('__WORDMARK__',embed('docs/brand/kesarbell.svg')).replace(/<\/script/gi,'<\\/script')
 let css=fs.readFileSync('public/style.css','utf8')+'\n'+execFileSync('node_modules/.bin/tailwindcss',['-i','public/owner.css','--minify'],{encoding:'utf8'})
 for(const name of ['dm-sans','fraunces'])css=css.replace(name+'.woff2',embed('node_modules/@fontsource-variable/'+name+'/files/'+name+'-latin-wght-normal.woff2','font/woff2'))
