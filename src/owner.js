@@ -4,7 +4,8 @@ import {tr as t,language,choose} from './labels.js'
 import {today,shiftDate,estimate,recipeCost,money,total,currencies,validate,uid} from './model.js'
 import {plate,plateKeys,drawer,closeKeys,calendar,number,emptyBook,validateBook} from './finance.js'
 import {icon} from './icons.js'
-import {stage,say} from './scene.js'
+import {film} from './kitchen-story.js'
+import {say} from './scene.js'
 Chart.register(BarController,BarElement,CategoryScale,LinearScale,Tooltip)
 const $=id=>document.getElementById(id)
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -31,7 +32,7 @@ let tab='dish',day=today(),draft,working,editing=null,chart,dispose,workspace,mo
 export function unmount(){chart?.destroy();chart=null;dispose?.();dispose=null;window.speechSynthesis?.cancel()}
 function suggestion(a,demo){
  const m=a.menu[0]
- return demo?{name:'Paneer Tikka',price:300,discount:30,food:100,pack:15,commission:25,tax:18,fee:0,ads:0,refund:0}:
+ return demo?{name:'Paneer Butter Masala',price:300,discount:30,food:100,pack:15,commission:25,tax:18,fee:0,ads:0,refund:0}:
  {name:m?.name||'',price:m?.price,food:m?recipeCost(a,m):null,pack:m?.pack,discount:0,commission:0,tax:0,fee:0,ads:0,refund:0}
 }
 export function resetOwner(){workspace=undefined;tab='dish';draft=working=editing=null}
@@ -70,8 +71,9 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   </form>
   <div class="ppResults"><section class="resultCard">
   <div class="resultText"><div class="eyebrow">${t('left')}</div><strong id="plateTotal" aria-live="polite"></strong><p id="percent"></p></div>
-  <button type="button" id="plateArt" data-tool="explode" aria-label="3D ${t('split')}" aria-pressed="false"><span>${pic('Boxes',15)} 3D</span></button>
+  <button type="button" id="plateArt" data-tool="explode" aria-label="${['Dish animation','व्यंजन का एनीमेशन','વાનગીનું એનિમેશન'][['en','hi','gu'].indexOf(language())]}" aria-pressed="false"><video muted loop playsinline preload="auto" src="${film}"></video><span aria-hidden="true"></span></button>
   <div class="resultBottom">${t('variable')}${button('speak',t('voice'),'speak')}</div></section>
+  <a class="menuSample" href="#menu" target="_blank" rel="noopener">${pic('BookOpen',18)} ${['Explore sample menu','नमूना मेन्यू देखें','નમૂના મેનુ જુઓ'][['en','hi','gu'].indexOf(language())]} ${pic('ArrowUpRight',17)}</a>
   <section class="box comparison"><h2>${t('compare')}</h2><div id="plateCompare"></div>
   <details><summary>${t('math')}</summary><div id="plateMath"></div></details></section>
   <div class="ppShortcut">${button('review',t('pulse')+' '+pic('ArrowRight',15),'secondary','Sparkles')+button('scene',t('scene')+' '+pic('ArrowRight',15),'secondary','Boxes')}</div></div></div>`
@@ -183,7 +185,11 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
     book.events.unshift({date:now,kind:r.done?'undo':'settle',note:r.name+' · '+cash(r.amount),before:{...r}})
     r.done=!r.done
    })
-   case 'explode':dispose?.explode?.();$('plateArt').setAttribute('aria-pressed',String($('plateArt').getAttribute('aria-pressed')!=='true'));return
+   case 'explode':{
+    const v=$('plateArt').querySelector('video')
+    if(v.paused)v.play().catch(()=>{});else v.pause()
+    return
+   }
    case 'speak':if(!say(t('left')+' '+$('plateTotal').textContent+'. '+t('variable'),locale()))notify(t('device'));return
   }
  }
@@ -237,7 +243,17 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
    if(m)draft={...draft,name:m.name,price:m.price,food:recipeCost(a,m),pack:m.pack}
    render()
   }
-  dispose=stage($('plateArt'),'dish')
+  const clip=$('plateArt').querySelector('video')
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  const setVideo=()=>{if(motion.matches)clip.pause();else clip.play().catch(()=>{})}
+  clip.muted=true
+  clip.onplay=clip.onpause=()=>{
+   clip.parentElement.setAttribute('aria-pressed',String(!clip.paused))
+   clip.nextElementSibling.textContent=clip.paused?'▶':'Ⅱ'
+  }
+  clip.onpause();setVideo()
+  motion.addEventListener('change',setVideo)
+  dispose=()=>{motion.removeEventListener('change',setVideo);clip.pause()}
  }
  if($('closeForm')){
   displayClose()

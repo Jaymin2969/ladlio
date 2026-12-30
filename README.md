@@ -100,3 +100,11 @@ Run `node tests/table-browser.js` to check owner revenue, a simulated hands-free
 Open [the site](https://jaymin2969.github.io/ladlio/) online once and allow the service worker to install for offline reopening. The downloadable `docs/index.html` is also a complete standalone copy with embedded styles, scripts, fonts and artwork. Browser storage for a local file can vary. Transfer records with JSON and keep a separate backup. The optional service worker runs only when served over localhost or HTTPS.
 
 Application source lives in `src` and `public`. The optional worker and its versioned assets are served directly from `docs/voice`. The build writes the self-contained GitHub Pages site to `docs`, including local fonts, icons, the CSV parser, [third-party notices](docs/NOTICES.txt), and the light and dark SVG and PNG identity files. Publish the generated folder with the source on the main branch.
+
+### Illustrated menu
+
+Choose **Explore sample menu** on the Dish check page or open `#menu` directly. This preview uses sample data and never sends a ticket. Swipe across the dishes or use the arrow buttons, tap Ingredients, or add a dish to the order. Select the paneer story to play, scroll or step through the preparation. The last button selects the paneer dish without ordering it. Reduced motion starts the animations paused.
+
+Guests on QR and tablet menus see matching illustrations for the supported dish names listed in `src/showcase.js`. Matching ignores case and repeated spaces. Sold-out items are excluded from the illustrated selection. Other dishes remain in the regular menu. The photo on the owner's profit card is decorative.
+
+Run `node tests/showcase-browser.js http://127.0.0.1:49763/` against the built site with OUT set to a writable screenshot directory. The test uses Chrome and Playwright WebKit.

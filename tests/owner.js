@@ -38,7 +38,8 @@ try{
  }
  await screen('owner')
  await checkHeader()
- console.log(width,'dish rendered, WebGL',await loc('#plateArt canvas').count())
+ assert.equal(await loc('#plateArt video').count(),1)
+ assert.equal(await loc('#plateArt video').evaluate(v=>v.paused),true)
  await go('explode');await go('mode-direct')
  assert.equal(await loc('#plateTotal').innerText(),'₹170')
  await go('mode-delivery')
@@ -112,7 +113,8 @@ try{
  await p.addInitScript(()=>{const fn=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...args){return k==='webgl2'?null:fn.call(this,k,...args)}})
  await p.goto(pathToFileURL(resolve('docs/index.html')).href)
  assert.equal(await p.locator('#plateTotal').innerText(),'₹75.35')
- assert.equal(await p.locator('.flatDish').count(),1)
+ await p.waitForFunction(()=>document.querySelector('#plateArt video')?.readyState>=2)
+ assert.equal(await p.locator('#plateArt video').evaluate(v=>v.duration),6)
  console.log('Standalone file, WebGL fallback passed')
 }finally{await b.close()}
 console.log(JSON.stringify(issues))

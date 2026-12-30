@@ -25,7 +25,8 @@ if(phone)page='phone'
 else if(activeTablet()){
  page='tablet'
  if(activeTablet().demo)a=demo
-}else if(location.hash==='#tables')page='tables'
+}else if(location.hash==='#menu')page='preview'
+else if(location.hash==='#tables')page='tables'
 window.addEventListener('hashchange',()=>{
  if((phone||location.hash.startsWith('#table='))&&page!=='tablet')location.reload()
 })
@@ -95,6 +96,12 @@ function links(){
 function render(){
  chefDispose?.();chefDispose=null
  unmount();stageDispose?.();stageDispose=null
+ if(page==='preview'){
+  const menu=publicMenu(demo)
+  menu.items.push({name:'Paneer Butter Masala',price:300,ingredients:['Paneer','Tomato','Butter','Cream','Coriander'],info:'',sold:false})
+  chefDispose=showGuest({guest:{menu,table:1},logo,esc,language:language(),demo:true,preview:true})
+  return
+ }
  if(page==='phone'){
   shell.innerHTML='<main id="content" tabindex="-1">Opening table…</main>'
   readInvite(location.hash).then(guest=>{

@@ -62,10 +62,10 @@ await png(svg('600 315',`<rect width="600" height="315" fill="${charcoal}"/><g t
 const embed=(f,mime='image/svg+xml')=>'data:'+mime+';base64,'+fs.readFileSync(f).toString('base64')
 await build({entryPoints:['src/chef-lips.ts'],bundle:true,format:'esm',target:'es2022',minify:true,outfile:'docs/voice/lips.mjs'})
 const code=(await build({entryPoints:['src/app.js'],bundle:true,format:'iife',target:'es2022',minify:true,write:false,legalComments:'inline'})).outputFiles[0].text
-const script=code.replace('__CHEF_ATLAS__',embed('assets/chef-atlas.webp','image/webp')).replace('__CHEF_GLB__',()=>fs.readFileSync('assets/chef.glb').toString('base64')).replace(/^[ \t]+/gm,indent=>indent.replaceAll('\t','  ')).replace(/[ \t]+$/gm,'').replace('__WORDMARK__',embed('docs/brand/kesarbell.svg')).replace(/<\/script/gi,'<\\/script')
+const script=code.replaceAll('__PANEER__',()=>embed('assets/paneer.mp4','video/mp4')).replace('__CHEF_ATLAS__',embed('assets/chef-atlas.webp','image/webp')).replace('__CHEF_GLB__',()=>fs.readFileSync('assets/chef.glb').toString('base64')).replace(/^[ \t]+/gm,indent=>indent.replaceAll('\t','  ')).replace(/[ \t]+$/gm,'').replace('__WORDMARK__',embed('docs/brand/kesarbell.svg')).replace(/<\/script/gi,'<\\/script')
 let css=fs.readFileSync('public/style.css','utf8')+'\n'+execFileSync('node_modules/.bin/tailwindcss',['-i','public/owner.css','--minify'],{encoding:'utf8'})
 for(const name of ['dm-sans','fraunces'])css=css.replace(name+'.woff2',embed('node_modules/@fontsource-variable/'+name+'/files/'+name+'-latin-wght-normal.woff2','font/woff2'))
-css=css.replace('__STILL__',()=>embed('assets/chef-poster.webp','image/webp')).replace('__ROOM__',()=>embed('assets/restaurant.webp','image/webp'))
+css=css.replace('__STORY__',()=>embed('assets/paneer-story.webp','image/webp')).replace('__FOOD__',()=>embed('assets/kitchen.webp','image/webp')).replace('__STILL__',()=>embed('assets/chef-poster.webp','image/webp')).replace('__ROOM__',()=>embed('assets/restaurant.webp','image/webp'))
 const hash=txt=>createHash('sha256').update(txt).digest('base64')
 const page=fs.readFileSync('public/index.html','utf8').replace('__CSS__',()=>css).replace('__ICON__',embed('docs/brand/favicon.svg')).replace('__PNG__',embed('docs/brand/touch.png','image/png')).replace('__HASH__',hash(script)).replace('__NOTICES__',()=>notices.replaceAll('&','&amp;').replaceAll('<','&lt;').replace(/[ \t]+$/gm,'')).replace('__APP__',()=>script)
 fs.writeFileSync('docs/index.html',page)

@@ -6,3 +6,7 @@
 - `restaurant.webp` uses a resized environment from [Warm Restaurant](https://polyhaven.com/a/warm_restaurant), Poly Haven, CC0.
 - [Talking Avatar](https://github.com/interviewflowai/talking-avatar/tree/489c0b820b15498d2a0084ed477d11a5aadb8cd0) provides the [MIT-licensed](../vendor/talking-avatar/LICENSE) speech detector, resampler, mouth blending and [viseme classifier](https://github.com/interviewflowai/talking-avatar/blob/489c0b820b15498d2a0084ed477d11a5aadb8cd0/model/viseme-model.bin). Source files are in `vendor/talking-avatar` and the classifier is in `docs/voice`. The worker analyzes the outgoing 24 kHz audio before playback. The renderer reads these timings against the audio clock. No camera or microphone data is used for the animation.
 - The generated page includes third-party notices and embeds the chef and room. The two optional synthesized voices share a separate download. See [voice credits](../docs/voice/README.md).
+
+## Illustrated dishes
+
+The two WebP sheets are original AI-generated illustrations for KesarBell. The six equal panels in `kitchen.webp` correspond to the first six entries of `tiles` in `src/showcase.js`. The three horizontal panels in `paneer-story.webp` are the preparation sequence. The six-second silent `paneer.mp4` uses a generated food photograph with procedural steam and highlights, encoded with FFmpeg. These illustrative assets do not establish portions or ingredients. The browser uses the restaurant's public menu for prices, availability and ingredient answers.

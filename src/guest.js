@@ -6,7 +6,17 @@ import {speaker,microphone} from './chef-audio.js'
 import {labels,translate} from './chef-view.js'
 import {icon} from './icons.js'
 
+import {showcase} from './showcase.js'
 const words={
+ story:'How we make paneer butter masala|पनीर बटर मसाला कैसे बनता है|પનીર બટર મસાલા કેવી રીતે બને છે',
+ gallery:'Swipe through dishes|व्यंजन देखें|વાનગીઓ જુઓ',
+ illustration:'Illustrated menu|चित्र मेन्यू|સચિત્ર મેનુ',
+ previousDish:'Previous dish|पिछला व्यंजन|પાછલી વાનગી',
+ nextDish:'Next dish|अगला व्यंजन|આગલી વાનગી',
+ freeze:'Pause animation|एनीमेशन रोकें|એનિમેશન રોકો',
+ animate:'Play animation|एनीमेशन चलाएँ|એનિમેશન ચલાવો',
+ previewOnly:'Sample order only. Nothing was sent.|यह नमूना है। ऑर्डर नहीं भेजा गया।|આ નમૂનો છે. ઓર્ડર મોકલ્યો નથી.',
+ againDemo:'Start again|फिर से शुरू करें|ફરી શરૂ કરો',
  table:'Table|टेबल|ટેબલ',
  staff:'Staff|स्टाफ़|સ્ટાફ',
  hello:'What would you like?|क्या लेना चाहेंगे?|શું લેશો?',
@@ -41,7 +51,7 @@ const words={
  noSend:'Couldn’t send this order. Please ask staff.|ऑर्डर नहीं गया। स्टाफ़ से पूछें।|ઓર્ડર મોકલાયો નથી. સ્ટાફને પૂછો.',
  speakAgain:'Tap the mic or start hands-free to speak.|बोलने के लिए माइक दबाएँ।|બોલવા માટે માઇક દબાવો.'
 }
-export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
+export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo,preview=false}){
  const {menu,table}=guest
  const $=id=>document.getElementById(id)
  let lang=language,cart=[],focus=null,review=false,done=false,disposed=false,hands=false,remaining=0,wait,state='idle',consent=false,scene,question='',message='',code=''
@@ -55,6 +65,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
  ${gate?button('staff',t('staff'),'text'):''}</div>
  <form id="staffReturn" class="box" hidden><label>Staff PIN<input type="password" id="returnPin" inputmode="numeric" autocomplete="off" required></label>
  <p id="pinError" role="alert"></p><button class="primary wide" type="submit">Return to kitchen</button></form>
+ <div id="tasting"></div>
  <div class="dinerGrid"><section class="dinerHost">
  <div class="guestStage"><div id="chefStage"></div><div><span id="place"></span><h1>${esc(menu.name)}</h1><p id="status" role="status"></p></div></div>
  <div class="waiterTurn"><small id="question"></small><div id="answer" role="status"></div></div>
@@ -69,6 +80,9 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
  const root=$('content'),input=$('spoken')
  const control=name=>root.querySelector('[data-waiter="'+name+'"]')
  try{scene=chefPortrait($('chefStage'))}catch{}
+ const gallery=showcase($('tasting'),menu.items,cash,
+  i=>process('',false,{kind:'add',lines:[[i,1]]}),
+  i=>process('',false,{kind:'info',index:i}))
  const audio=speaker(status),mic=microphone({change:status,transcript:v=>{input.value=v},answer:q=>process(q,true)})
  scene?.meter(audio.frame)
  let sound=true
@@ -131,6 +145,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
   $('tell').setAttribute('aria-label',t('ask'))
   controls()
   const qty=new Map(cart)
+  gallery?.paint(t,qty,done||review)
   const step=i=>done?'':`<div class="dishStep">${qty.has(i)?action(i,false)+'<strong>'+qty.get(i)+'</strong>':''}${action(i,true)}</div>`
   $('dishList').innerHTML=menu.items.map((d,i)=>`<div class="plateRow">
   <button data-waiter="info${i}"><strong><span class="menuNumber">${i+1}</span>${esc(d.name)}</strong><small>${cash(d.price)} · ${t('info')} ${icon('ChevronRight',13)}</small></button>
@@ -138,8 +153,8 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
   const detail=cart.map(([i,n])=>`<div class="plateRow"><span>${n} × ${esc(menu.items[i].name)}</span><strong>${cash(n*menu.items[i].price)}</strong></div>`).join('')
   const sum=cash(subtotal(menu,cart)),check=$('checkOrder')
   check.hidden=!review&&!done
-  check.innerHTML=check.hidden?'':`<h2>${t(done?gate?'sent':'hand':'your')}</h2>
-  <p>${t(gate?done?'savedCart':'inperson':'unsent')}</p>
+  check.innerHTML=check.hidden?'':`<h2>${t(done?preview?'previewOnly':gate?'sent':'hand':'your')}</h2>
+  <p>${preview?(done?button('restart',t('againDemo'),'secondary'):t('demo')):t(gate?done?'savedCart':'inperson':'unsent')}</p>
   ${code?qrImage(code)+'<label>'+t('code')+'<input id="myCode" value="'+esc(code)+'" readonly></label>':''}
   ${detail}<div class="plateRow"><span>${t('total')}</span><strong>${sum}</strong></div>
   ${done?'':button('edit',t('edit'),'text','Pencil')}`
@@ -178,16 +193,16 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
    if(!cart.length)reply=t('empty')
    else{
     review=true
-    reply=lines(cart)+'. '+t('total')+' '+cash(subtotal(menu,cart))+'. '+t(gate?'inperson':'unsent')+' '+t('agree')
+    reply=lines(cart)+'. '+t('total')+' '+cash(subtotal(menu,cart))+'. '+t(preview?'demo':gate?'inperson':'unsent')+' '+t('agree')
    }
   }else if(kind==='confirm'&&wasReview&&cart.length){
    try{
     if(gate)submit(cart)
-    else{
+    else if(!preview){
      if(guest.expires<=Date.now())throw Error()
      code=orderCode(guest,cart)
     }
-    done=true;stop();reply=t(gate?'sent':'hand')+'. '+t(gate?'savedCart':'unsent')
+    done=true;stop();reply=preview?t('previewOnly'):t(gate?'sent':'hand')+'. '+t(gate?'savedCart':'unsent')
    }catch{stop();reply=t('noSend')}
   }else reply=t('unknown')
   answer(reply,spoken);paint()
@@ -203,6 +218,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
   const el=e.target.closest('[data-waiter]')
   if(!el)return
   const k=el.dataset.waiter
+  if(k==='restart'&&preview){stop();cart=[];done=review=false;focus=null;hello();window.scrollTo(0,0);return}
   if(k==='staff'){
    stop();$('staffReturn').hidden=!$('staffReturn').hidden
    if(!$('staffReturn').hidden)$('returnPin').focus()
@@ -240,7 +256,7 @@ export function showGuest({guest,gate,submit,exit,esc,logo,language='en',demo}){
  window.addEventListener('pagehide',stop)
  hello()
  return ()=>{
-  disposed=true;clearTimeout(wait);mic.stop();audio.dispose();scene?.()
+  disposed=true;gallery?.dispose();clearTimeout(wait);mic.stop();audio.dispose();scene?.()
   document.removeEventListener('visibilitychange',visibility)
   window.removeEventListener('pagehide',stop)
  }
