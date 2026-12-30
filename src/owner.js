@@ -1,3 +1,4 @@
+import {backupKey} from './storage.js'
 import {Chart,BarController,BarElement,CategoryScale,LinearScale,Tooltip} from 'chart.js'
 import {tr as t,language,choose} from './labels.js'
 import {today,shiftDate,estimate,recipeCost,money,total,currencies,validate,uid} from './model.js'
@@ -48,7 +49,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
  const start=demo?button(real?'real':'setup',t(real?'back':'start'),'primary','Store'):''
  const body={dish:dishPanel,close:closePanel,bills:billPanel,history:historyPanel,more:morePanel,setup:setupPanel}[tab]
  document.documentElement.lang=language()
- document.title=t(tab==='setup'?'start':tab)+' · PlatePulse'
+ document.title=t(tab==='setup'?'start':tab)+' · KesarBell'
  shell.innerHTML=`<div class="pp"><div class="ppHead" role="banner"><div class="ppWrap">
  <button class="ppBrand" data-tool="tab-dish">${logo}</button><nav aria-label="${t('workspace')}">${nav}</nav><div class="ppUser"><button class="chefLink" data-tool="chef" aria-label="${t('chef')}">${pic('ChefHat',19)}<span>${t('chef')}</span></button>${languageMenu}${button('tab-more',pic('Store',17)+'<span>'+esc(a.name)+'</span>'+pic('ChevronDown',14),'storeName')}</div></div></div>
  <main class="ppWrap" id="content" tabindex="-1">
@@ -84,7 +85,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   $('percent').textContent=left==null?t('invalid'):pct(d.price>d.discount?100*left/(d.price-d.discount):null)+' · '+t('margin')
   const direct=calcDirect(d),del=x?.left
   const max=Math.max(1,Math.abs(direct||0),Math.abs(del||0))
-  $('plateCompare').innerHTML=[['direct',direct],['delivery',del]].map(([k,v])=>`<div class="compareItem">${row(t(k),cash(v))}<div><i style="width:${Math.abs(v||0)*100/max}%;background:${v<0?'#bb492d':k==='direct'?'#187259':'#ec8953'}"></i></div></div>`).join('')+hint(t('same'))
+  $('plateCompare').innerHTML=[['direct',direct],['delivery',del]].map(([k,v])=>`<div class="compareItem">${row(t(k),cash(v))}<div><i style="width:${Math.abs(v||0)*100/max}%;background:${v<0?'#bb492d':k==='direct'?'var(--charcoal)':'var(--saffron)'}"></i></div></div>`).join('')+hint(t('same'))
   $('plateMath').innerHTML=left==null?hint(t('missing')):row(t('price'),cash(d.price))+row(t('discount'),cash(-d.discount||0))+row(t('net'),cash(money(d.price-d.discount)),'strong')+row(t('food'),cash(-d.food||0))+
    (mode==='delivery'?['cut','gst','fee','pack','ads','refund'].map(k=>row(t(k),cash(-(x[k]??d[k])||0))).join(''):'')+row(t('left'),cash(left),'strong')+row(t('foodShare'),pct(d.price>d.discount?100*d.food/(d.price-d.discount):null))+row(t('floor'),cash(mode==='delivery'?x.floor:d.food+d.discount))
  }
@@ -134,7 +135,7 @@ export function showOwner({a,demo,real,commit,notify,render,go,backup,restore,op
   <section class="box"><h2>${t('changes')}</h2>${b.events.map(e=>`<details><summary>${date(e.date)} · ${esc(t(e.kind))}</summary><p>${esc(e.note)}</p>${e.before&&e.kind==='close'?details(e.before):''}</details>`).join('')||hint(t('empty'))}</section></div></div>`
  }
  function morePanel(){
-  let last;try{last=localStorage.getItem('platepulse.backup.'+(demo?'sample':'mine'))}catch{}
+  let last;try{last=localStorage.getItem(backupKey(demo))}catch{}
   return `<div class="ppGrid"><div class="stack"><section class="box"><h2>${esc(a.name)}</h2>${hint(t('access'))}
   ${[['ops','ops','LayoutDashboard'],['review','pulse','Sparkles'],['chef','chef','ChefHat'],['tables','tables','QrCode'],['scene','scene','Boxes'],['settings','settings','Settings']].map(([op,k,i])=>button(op,t(k)+pic('ChevronRight',15),'shortcut',i)).join('')}
   ${button(demo?(real?'real':'setup'):'demo',t(demo?(real?'back':'start'):'example'),'secondary wide','Store')}</section></div>

@@ -26,7 +26,7 @@ export function plot(days,fmt,label,mode){
   grid+=`<div class="rule" style="top:${y(i)}%"><span>${n}</span></div>`
  }
  for(const [j,k] of keys.entries()){
-  const color=k==='sales'?'#168465':'#f28649'
+  const color=k==='sales'?'#168465':'#ce7618'
   const points=days.map((d,i)=>[x(i)*5,y(d[k])*2])
   const path=curve(points)
   lines+=`<svg class="series" viewBox="0 0 500 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${j}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".17"/><stop offset="1" stop-color="${color}" stop-opacity=".008"/></linearGradient></defs><path d="${path} V200H0Z" fill="url(#g${j})"/><path d="${path}" stroke="${color}" stroke-width="2.6" fill="none" vector-effect="non-scaling-stroke"/></svg>`
@@ -44,14 +44,14 @@ export function plot(days,fmt,label,mode){
 }
 // Original line drawing of a tomato and basil sprig for the doctor panel.
 export function botanical(){
- const leaf=(x,y,angle,size)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><path d="M0 0 Q-15 -15 -11 -30 Q-9 -42 0 -54 Q15 -40 13 -22 Q12 -10 0 0Z" fill="#153f36"/><path d="M0 0 Q4 -22 0 -52 M1 -9 L-9 -22 M2 -16 L10 -27 M2 -22 L-8 -33 M2 -28 L9 -38 M1 -34 L-5 -42"/></g>`
+ const leaf=(x,y,angle,size)=>`<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})"><path d="M0 0 Q-15 -15 -11 -30 Q-9 -42 0 -54 Q15 -40 13 -22 Q12 -10 0 0Z" fill="#28241e"/><path d="M0 0 Q4 -22 0 -52 M1 -9 L-9 -22 M2 -16 L10 -27 M2 -22 L-8 -33 M2 -28 L9 -38 M1 -34 L-5 -42"/></g>`
  const hatching=Array.from({length:17},(_,i)=>`<path d="M${18+i*2} ${80+i} q5 ${15-i/2} 20 ${21-i/1.7}"/>`).join('')
  return `<svg class="botanical" viewBox="0 0 154 144" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" aria-hidden="true">
  <path d="M124 137 Q146 74 103 9 M126 117Q111 76 138 32M128 117Q109 73 94 65"/>
  ${leaf(120,49,-53,.86)+leaf(125,69,25,1.2)+leaf(126,86,-46,1)+leaf(125,111,29,1.06)+leaf(128,104,-14,.8)+leaf(120,44,0,.88)}
- <g transform="translate(2 19) rotate(-16 52 77)"><path d="M58 51C73 36 112 45 111 79S86 121 65 121Q13 124 11 78C9 50 41 37 58 51Z" fill="#153f36"/>
+ <g transform="translate(2 19) rotate(-16 52 77)"><path d="M58 51C73 36 112 45 111 79S86 121 65 121Q13 124 11 78C9 50 41 37 58 51Z" fill="#28241e"/>
  <path d="M58 51Q6 69 42 117M58 51C92 48 96 110 73 120M58 51Q46 93 65 121M91 106Q104 96 105 80M17 67Q28 48 42 50"/>
- <path d="M58 51Q37 48 28 58L51 56L37 73L58 59L81 66L68 55L91 51Q71 46 64 49L72 36L59 46Q43 27 30 31Q48 33 58 51Z" fill="#153f36"/>
+ <path d="M58 51Q37 48 28 58L51 56L37 73L58 59L81 66L68 55L91 51Q71 46 64 49L72 36L59 46Q43 27 30 31Q48 33 58 51Z" fill="#28241e"/>
  <g opacity=".55">${hatching}</g></g></svg>`
 }
 export function plate(name,index){

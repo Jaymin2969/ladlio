@@ -1,3 +1,4 @@
+import {backupKey} from './storage.js'
 import {showService,activeTablet} from './table-service.js'
 import {publicMenu,readInvite,submitTable} from './table.js'
 import {showGuest} from './guest.js'
@@ -29,7 +30,7 @@ window.addEventListener('hashchange',()=>{
  if((phone||location.hash.startsWith('#table='))&&page!=='tablet')location.reload()
 })
 let stageMode='floor',stageDispose,selectedDish
-const logo='<img class="logo" src="__WORDMARK__" alt="PlatePulse">'
+const logo='<img class="logo" src="__WORDMARK__" alt="KesarBell">'
 const nav={
  owner:['Owner tools','Store'],review:['Weekly review','ChartNoAxesCombined'],scene:['3D studio','Boxes'],
  home:['Overview','LayoutDashboard'],doctor:['Profit doctor','Sparkles'],reports:['Day close','ClipboardCheck'],
@@ -147,7 +148,7 @@ function render(){
  if(page==='scene')mountScene()
  if($('ask'))$('ask').onsubmit=e=>{e.preventDefault();ask($('question').value)}
  simulate()
- document.title=title+' · PlatePulse'
+ document.title=title+' · KesarBell'
 }
 function metrics(){
  return '<section class="metrics">'+[
@@ -212,7 +213,7 @@ function group(rows,key,fn){
 }
 function doctor(){
  const notes=insights()
- return `<section class="box askbox"><form id="ask"><label for="question">Ask PlatePulse</label><div class="row"><input id="question" placeholder="Why did my profit change?" maxlength="200" required><button class="primary" aria-label="Ask PlatePulse">${I('Send')}</button></div></form>
+ return `<section class="box askbox"><form id="ask"><label for="question">Ask KesarBell</label><div class="row"><input id="question" placeholder="Why did my profit change?" maxlength="200" required><button class="primary" aria-label="Ask KesarBell">${I('Send')}</button></div></form>
  <div class="suggestions">${['Why did profit change?','What should I prep?','Best seller?','What should I buy?'].map(q=>btn('ask:'+q,q,'mini')).join('')}</div>
  <div id="answer" role="status" hidden></div>
  ${go('chef','Ask the 3D chef · हिन्दी · ગુજરાતી')}${hint('Local question matching · Answers use recorded figures, not generated estimates of missing costs.')}</section><div class="grid"><div class="stack">
@@ -290,8 +291,8 @@ function settings(){
  ${box('Restaurant',pair('Name',esc(a.name))+pair('Currency',a.currency)+hint('Each workspace uses one currency. Currency selection does not convert amounts.')+btn('profile','Edit restaurant','secondary wide')+btn('workspace','Switch workspace','secondary wide'))}
  ${box('How the numbers work',hint('Sales exclude sales tax and tips. Use one row per dish or group of portions. Recipe and packaging costs are frozen at entry, including backdated sales. Receiving stock affects future costs, not recorded profit. Count waste only if it was not included in a sale or recipe allowance.')+hint('Forecasts are estimates from a local machine learning model. Diagnostics use transparent checks on entries, not a remote chatbot. No connection to banks, delivery platforms, or payroll.'))}
  </div><div class="stack">
- ${box('Your data',hint('The demo resets on refresh. One personal restaurant can be saved here. Records stay on this site in this browser, without sign-in or encryption by PlatePulse. Anyone with this browser profile can see them. Private browsing, site cleanup or storage limits may erase them. Keep independent backups. No automatic device sync.')+btn('backup','Download JSON backup','primary wide')+btn('restore','Restore a backup','secondary wide')+(real?btn('wipe','Remove saved restaurant','danger wide'):''))}
- ${box('About PlatePulse',hint('Built for independent restaurants. No paid APIs, tracking scripts or uploads. Use these estimates alongside your own records.')+'<a class="text" href="https://github.com/Jaymin2969/ladlio/blob/main/RESEARCH.md" target="_blank" rel="noopener noreferrer">Research & sources ↗</a><br><button type="button" data-act="notices" class="text">Open-source notices</button>')}
+ ${box('Your data',hint('The demo resets on refresh. One personal restaurant can be saved here. Records stay on this site in this browser, without sign-in or encryption by KesarBell. Anyone with this browser profile can see them. Private browsing, site cleanup or storage limits may erase them. Keep independent backups. No automatic device sync.')+btn('backup','Download JSON backup','primary wide')+btn('restore','Restore a backup','secondary wide')+(real?btn('wipe','Remove saved restaurant','danger wide'):''))}
+ ${box('About KesarBell',hint('Built for independent restaurants. No paid APIs, tracking scripts or uploads. Use these estimates alongside your own records.')+'<a class="text" href="https://github.com/Jaymin2969/ladlio/blob/main/RESEARCH.md" target="_blank" rel="noopener noreferrer">Research & sources ↗</a><br><button type="button" data-act="notices" class="text">Open-source notices</button>')}
  </div></div>`
 }
 let future=false
@@ -417,7 +418,7 @@ function download(name,content,type='text/csv;charset=utf-8'){
 }
 function csv(name,rows){download(name+'.csv','\uFEFF'+Papa.unparse(rows,{escapeFormulae:true}))}
 function importFile(backup=false){
- dialog(backup?'Restore restaurant':'Import sales',backup?hint('Use a JSON backup from PlatePulse. Review the name and record counts before replacing your saved restaurant.'):hint('Use a comma-separated CSV with one row per dish. Match dish names to your menu. Give every row a unique reference, even for the same order. Monetary fields are line totals, excluding tax. Blank received amounts stay unchecked. Rows use current recipe costs.')+btn('sample','Download sample CSV','text')+hint('The sample uses the first menu item. Change its reference for every import.')+
+ dialog(backup?'Restore restaurant':'Import sales',backup?hint('Use a JSON backup from KesarBell. Review the name and record counts before replacing your saved restaurant.'):hint('Use a comma-separated CSV with one row per dish. Match dish names to your menu. Give every row a unique reference, even for the same order. Monetary fields are line totals, excluding tax. Blank received amounts stay unchecked. Rows use current recipe costs.')+btn('sample','Download sample CSV','text')+hint('The sample uses the first menu item. Change its reference for every import.')+
  hint(csvHeader.join(' · '))+hint('Or import completed Petpooja-style JSON invoices with pre-tax item totals. Confirm the discount and net sales. Platform fees start at zero. Add them in Sales. Customer information and tokens are ignored.'),null)
  const area=modal.querySelector('.inner')
  area.insertAdjacentHTML('beforeend',`<label>Choose a local ${backup?'backup':'sales'} file<input type="file" id="file" accept="${backup?'.json':'.csv,.json'}"></label><div id="preview"></div>`)
@@ -448,7 +449,7 @@ function importFile(backup=false){
 function act(code,el){
  const [cmd,k,id]=code.split(':')
  switch(cmd){
-  case 'nav':return dialog('PlatePulse',links()+choice('workspace','Store',a.name,'Switch workspace')+choice('import','Upload','Import CSV'))
+  case 'nav':return dialog('KesarBell',links()+choice('workspace','Store',a.name,'Switch workspace')+choice('import','Upload','Import CSV'))
   case 'go':future=['bookings','shifts'].includes(k);return switchPage(k)
   case 'close':return modal.close()
   case 'ticket':return ticketForm()
@@ -515,17 +516,17 @@ function act(code,el){
   })
   case 'notices':return dialog('Open-source notices','<pre style="white-space:pre-wrap">'+esc($('licences').content.textContent)+'</pre>')
   case 'backup':
-   try{localStorage.setItem('platepulse.backup.'+(isDemo()?'sample':'mine'),today())}catch{}
-   return download('platepulse-'+(isDemo()?'demo-':'')+today()+'.json',JSON.stringify(a),'application/json')
+   try{localStorage.setItem(backupKey(isDemo()),today())}catch{}
+   return download('kesarbell-'+(isDemo()?'demo-':'')+today()+'.json',JSON.stringify(a),'application/json')
   case 'import':return importFile()
   case 'restore':return importFile(true)
   case 'sample':return csv('sales-template',[csvHeader,[today(),'A-001',a.menu[0]?.name||'Sample dish',2,600,30,100,'','Delivery']])
   case 'print':return window.print()
-  case 'export':return csv('platepulse-report-'+range.end,[['Date','Currency','Gross','Discount','Net','Food','Packaging','Fees','Labour','Waste','Overhead','Profit'],...x.days.map(d=>[d.date,a.currency,d.gross,d.discounts,d.sales,d.food,d.packaging,d.fees,d.wages,d.waste,d.overhead,d.profit])])
+  case 'export':return csv('kesarbell-report-'+range.end,[['Date','Currency','Gross','Discount','Net','Food','Packaging','Fees','Labour','Waste','Overhead','Profit'],...x.days.map(d=>[d.date,a.currency,d.gross,d.discounts,d.sales,d.food,d.packaging,d.fees,d.wages,d.waste,d.overhead,d.profit])])
   case 'csv':{
    const table=document.querySelector('table')
    if(!table)return notify('No rows to export')
-   return csv('platepulse-'+page,[...table.rows].filter(r=>!r.hidden).map(r=>[...r.cells].slice(0,-1).map(c=>c.innerText)))
+   return csv('kesarbell-'+page,[...table.rows].filter(r=>!r.hidden).map(r=>[...r.cells].slice(0,-1).map(c=>c.innerText)))
   }
  }
 }

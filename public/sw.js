@@ -1,4 +1,5 @@
-const prefix='platepulse:'+self.registration.scope+':'
+const prefix='kesarbell:'+self.registration.scope+':'
+const previousPrefix='platepulse:'+self.registration.scope+':'
 const cacheName=prefix+'__VERSION__'
 const index=new URL('index.html',self.registration.scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -7,7 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- for(const name of await caches.keys())if(name.startsWith(prefix)&&name!==cacheName)await caches.delete(name)
+ for(const name of await caches.keys())if(name.startsWith(previousPrefix)||(name.startsWith(prefix)&&name!==cacheName))await caches.delete(name)
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',event=>{

@@ -1,3 +1,4 @@
+import {languageKey} from './storage.js'
 export const copy={
  tables:'Table service|टेबल सेवा|ટેબલ સેવા',
  chef:'Ask chef|शेफ से पूछें|શેફને પૂછો',
@@ -17,8 +18,8 @@ reserve:'Available funds today|आज उपलब्ध राशि|આજે 
 empty:'No entries yet|अभी कोई रिकॉर्ड नहीं|હજુ નોંધ નથી',show:'Open|खोलें|ખોલો',edit:'Edit|बदलें|સુધારો',cancel:'Cancel|रद्द करें|રદ કરો',missingDays:'Days without a close|बिना हिसाब के दिन|હિસાબ વગરના દિવસ',changes:'Change history|बदलाव का इतिहास|ફેરફાર ઇતિહાસ',backup:'Download backup|बैकअप डाउनलोड करें|બૅકઅપ ડાઉનલોડ કરો',restore:'Restore backup|बैकअप वापस लाएँ|બૅકઅપ પાછું લાવો',last:'Last backup download requested|अंतिम बैकअप अनुरोध|છેલ્લી બૅકઅપ વિનંતી',local:'Saved only in this browser. Keep a separate backup.|सिर्फ़ इस ब्राउज़र में सुरक्षित। अलग बैकअप रखें।|માત્ર આ બ્રાઉઝરમાં સચવાય છે. અલગ બૅકઅપ રાખો.',ops:'Operations|संचालन|સંચાલન',settings:'Data & settings|डेटा और सेटिंग्स|ડેટા અને સેટિંગ્સ',company:'Restaurant name|रेस्तराँ का नाम|રેસ્ટોરાંનું નામ',type:'Restaurant type|रेस्तराँ का प्रकार|રેસ્ટોરાંનો પ્રકાર',currency:'Currency|मुद्रा|ચલણ',create:'Create workspace|शुरू करें|શરૂ કરો',scene:'3D studio|3D स्टूडियो|3D સ્ટુડિયો',access:'Advanced tools in English|अतिरिक्त टूल अंग्रेज़ी में|વધારાનાં સાધનો અંગ્રેજીમાં',workspace:'Owner tools|मालिक के टूल|માલિકનાં સાધનો',replace:'Replace saved restaurant with this backup?|इस बैकअप से सहेजे रेस्तराँ को बदलें?|સાચવેલું રેસ્ટોરાં આ બૅકઅપથી બદલવું છે?',fileError:'Choose a valid backup file.|सही बैकअप चुनें।|યોગ્ય બૅકઅપ પસંદ કરો.',dayTotal:'Daily sales|दैनिक बिक्री|દૈનિક વેચાણ',trends:'Last seven days|पिछले सात दिन|છેલ્લા સાત દિવસ',choose:'Select|चुनें|પસંદ કરો',directNote:'Direct sale includes only the entered food cost and seller discount.|सीधी बिक्री में सिर्फ सामग्री लागत और छूट शामिल हैं।|સીધા વેચાણમાં માત્ર સામગ્રી ખર્ચ અને ડિસ્કાઉન્ટ છે.',reset:'Reset|रीसेट|ફરી શરૂ કરો',split:'Explore dish|डिश देखें|વાનગી જુઓ',custom:'Custom dish|अपनी डिश|પોતાની વાનગી',cost:'Costs per plate|प्रति प्लेट खर्च|થાળી દીઠ ખર્ચ',voice:'Read aloud|सुनें|સાંભળો',device:'No offline voice for this language|इस भाषा की ऑफ़लाइन आवाज़ उपलब्ध नहीं|આ ભાષાનો ઑફલાઇન અવાજ ઉપલબ્ધ નથી',source:'Use recorded tenders|दर्ज भुगतान लें|નોંધેલી ચુકવણી લો'
 }
 let lang='en'
-try{lang=localStorage.getItem('platepulse.lang')||'en'}catch{}
+try{lang=localStorage.getItem(languageKey)||'en'}catch{}
 const langs=['en','hi','gu']
 export const language=()=>langs.includes(lang)?lang:'en'
-export function choose(l){lang=l;try{localStorage.setItem('platepulse.lang',l)}catch{}}
+export function choose(l){lang=l;try{localStorage.setItem(languageKey,l)}catch{}}
 export const tr=k=>(copy[k]||'').split('|')[langs.indexOf(language())]||k

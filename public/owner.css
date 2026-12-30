@@ -1,7 +1,7 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source inline("flex gap-3 flex-wrap items-end");
-.pp{--rounded:22px;--dark:#123f35;--forest:#13604c;--citrus:#ffac74;background:#f7f7f1;min-height:100dvh;overflow-wrap:anywhere}
+.pp{--rounded:22px;background:var(--paper);min-height:100dvh;overflow-wrap:anywhere}
 .ppWrap{width:min(1160px,94%);margin:0 auto}
 .ppHead{background:#fffefa;border-bottom:1px solid var(--line)}
 .ppHead .ppWrap,.ppUser,.ppHead nav,.ppTitle,.ppHead .storeName,.resultBottom,.ppShortcut,.modes,.eyebrow{display:flex;align-items:center;gap:12px}
@@ -9,56 +9,57 @@
 .ppBrand{min-height:72px}
 .pp .logo{width:163px}
 .ppHead nav{gap:3px}
-.ppHead nav button,.storeName{font-size:14px;min-height:44px;padding:8px 13px;color:#435f56;border-radius:12px}
-.ppHead nav button[aria-current],.ppHead nav button:hover{background:#e5f1e9;color:#075742}
-.ppUser{gap:6px}
-.languages{font-size:14px;padding:6px 8px;max-width:112px;margin:0;background:#fffefa}
+.ppHead nav button,.storeName{font-size:14px;min-height:44px;padding:8px 13px;color:#534e45;border-radius:12px}
+.ppHead nav button:hover{background:var(--paper);color:var(--ink)}
+.ppHead nav button[aria-current]{background:var(--glow);color:#733908}
+.ppUser{gap:6px;min-width:0}
+.languages{flex:none;width:auto;font-size:14px;padding:6px 8px;max-width:112px;margin:0;background:#fffefa}
 .storeName span{max-width:124px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ppTitle{margin:34px 0 25px}
 .ppTitle h1{font-size:clamp(31px,4vw,50px)}
-.eyebrow{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:6px;gap:6px}
+.eyebrow{font-size:12px;letter-spacing:.09em;font-weight:700;color:var(--action);text-transform:uppercase;margin-bottom:6px;gap:6px}
 .pp .primary,.pp .secondary,.pp .text,.pp summary,.pp .speak{min-height:44px}
 .pp .primary,.pp .secondary{border-radius:12px}
 .ppGrid{display:grid;gap:26px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
 .ppGrid>*{min-width:0}
-.pp .box{border-radius:var(--rounded);padding:24px 28px;box-shadow:0 3px 7px #1d4a3511}
+.pp .box{border-radius:var(--rounded);padding:24px 28px;box-shadow:0 3px 7px #593e1510}
 .pp .box h2{font-size:21px}
 .pp .box .line:first-child{margin-bottom:0}
 .pp .box h3,.pp .box *+h2{margin:23px 0 2px;padding-top:17px;border-top:1px solid var(--line);font-size:17px}
 .pp .hint{line-height:1.55}
 .pp .fields,.ppFields{column-gap:16px;row-gap:0}
 .ppFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
-.pp label{color:#364f47;font-size:14px}
-.pp .box input,.pp .box select{color:var(--ink);font-weight:540;border-color:#ced9d1}
-.pp .box input:focus,.pp .box select:focus{border-color:var(--green)}
-.pp .box input:hover,.pp .box select:hover{border-color:#91afa2}
+.pp label{color:#51493f;font-size:14px}
+.pp .box input,.pp .box select{color:var(--ink);font-weight:540;border-color:#dad1c3}
+.pp .box input:focus,.pp .box select:focus{border-color:var(--action)}
+.pp .box input:hover,.pp .box select:hover{border-color:#ae926f}
 .pp input[type=number]{font-variant-numeric:tabular-nums}
-.modes{padding:4px;background:#f0f3ee;gap:4px;border-radius:13px;margin-top:12px}
+.modes{padding:4px;background:#f4f1e9;gap:4px;border-radius:13px;margin-top:12px}
 .modes button{flex:1;min-height:44px;border-radius:10px;color:var(--muted)}
-.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #10372620;color:var(--green)}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #593e1520;color:var(--action)}
 .pp .saveLine{border-top:1px solid var(--line);margin-top:21px;padding-top:16px}
 .pp .saveLine .hint{margin:0}
 .ppResults{display:grid;gap:18px}
-.resultCard{position:relative;isolation:isolate;color:white;overflow:hidden;background:radial-gradient(ellipse at 85% 40%,#37684c,transparent 50%),var(--dark);border-radius:var(--rounded);box-shadow:0 8px 18px #19362f0c}
+.resultCard{position:relative;isolation:isolate;color:white;overflow:hidden;background:radial-gradient(ellipse at 84% 38%,#604020,transparent 54%),var(--charcoal);border-radius:var(--rounded);box-shadow:0 8px 18px #41270a14}
 .resultText{padding:30px 0 24px 29px;width:58%;min-height:186px;display:flex;flex-direction:column;justify-content:center}
-.resultText .eyebrow{color:#f5d8ae;font-size:13px}
+.resultText .eyebrow{color:#ffcb6b;font-size:13px}
 .resultText strong{font:545 clamp(37px,4vw,58px)/1.18 Fraunces,serif;letter-spacing:-.045em;color:#fffef5;margin:1px 0 8px}
-.resultText p{font-size:14px;color:#e4f2e8}
+.resultText p{font-size:14px;color:#f4ead9}
 .resultBottom{font-size:13px;border-top:1px solid #ffffff26;margin:0 28px;min-height:57px;color:#f2eadd}
-.resultBottom .speak{color:#ffe0b7;font-size:13px;flex:none}
-#plateArt{position:absolute;right:2%;top:2%;width:41%;height:75%;background:radial-gradient(ellipse 50% 10% at 50% 82%,#021d19a8,transparent);cursor:grab}
+.resultBottom .speak{color:#ffd587;font-size:13px;flex:none}
+#plateArt{position:absolute;right:2%;top:2%;width:41%;height:75%;background:radial-gradient(ellipse 50% 10% at 50% 82%,#100804a8,transparent);cursor:grab}
 #plateArt span{color:#ffe9c8;position:absolute;right:5px;bottom:2%;display:flex;align-items:center;gap:4px;font-size:12px}
 #plateArt.no3d span{display:none}
 #plateArt canvas,#stage3d canvas{width:100%;height:100%;display:block;touch-action:pan-y}
-#stage3d{background:radial-gradient(#fffcf0,#e4eee4);height:min(50vh,420px);margin:20px 0;border-radius:18px;cursor:grab;overflow:hidden}
+#stage3d{background:radial-gradient(#fffcf0,#f0e3ca);height:min(50vh,420px);margin:20px 0;border-radius:18px;cursor:grab;overflow:hidden}
 #stage3d.no3d{display:grid;place-items:center;padding:26px;min-height:100px;height:auto}
 .flatDish{width:78%;aspect-ratio:1;background:radial-gradient(ellipse at 42% 49%,#67a551 0 8%,#ffd481 9% 20%,#d47535 21% 55%,#f3d69e 56% 58%,#fff8e6 59%);border-radius:50%;transform:scaleY(.77);box-shadow:0 10px #d6c299}
 .pp .compareItem .pair{border:0;padding:12px 0 5px}
-.compareItem>div+div{height:10px;background:#f1f1ea;border-radius:10px}
+.compareItem>div+div{height:10px;background:#f4f1eb;border-radius:10px}
 .compareItem i{display:block;height:100%;border-radius:inherit}
 .pp .comparison .hint{margin:18px 0 10px}
 .pp details{padding:0;border-top:1px solid var(--line);margin-top:10px}
-.pp summary{padding:12px 0;line-height:1.5;cursor:pointer;font-weight:600;color:#10654f}
+.pp summary{padding:12px 0;line-height:1.5;cursor:pointer;font-weight:600;color:var(--action)}
 .ppShortcut{align-items:stretch}
 .ppShortcut button{flex:1;min-height:58px;font-size:14px;gap:8px;justify-content:space-between;background:#fffefa}
 .pp .setup{max-width:550px}
@@ -84,7 +85,7 @@
  .ppFields{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:940px){
- .ppHead nav{position:fixed;bottom:0;left:0;width:100%;background:#fffefa;box-shadow:0 -2px 10px #183b3511;border-top:1px solid var(--line);z-index:8;padding:5px 5px max(7px,env(safe-area-inset-bottom));align-items:stretch}
+ .ppHead nav{position:fixed;bottom:0;left:0;width:100%;background:#fffefa;box-shadow:0 -2px 10px #3d2b1111;border-top:1px solid var(--line);z-index:8;padding:5px 5px max(7px,env(safe-area-inset-bottom));align-items:stretch}
  .ppHead nav button{flex-direction:column;flex:1;min-width:0;gap:4px;font-size:12px;padding:6px 2px;min-height:52px}
  .pp{padding-bottom:96px}
  .ppHead .storeName{display:flex}
@@ -133,7 +134,13 @@
 
 .pp #content{padding:0}
 .pp button{white-space:normal}
-.pp .ppHead .storeName span{max-width:160px}
+.ppHead .storeName{min-width:0;gap:6px}
+.ppHead .storeName svg{flex:none}
+@media(min-width:941px){
+ .ppHead nav button{white-space:nowrap;padding-inline:9px;gap:6px}
+ .ppHead nav,.ppBrand{flex:none}
+}
+.pp .ppHead .storeName span{max-width:132px}
 .ppTitle>div{min-width:0}
 .pp .ppForm .fields label{overflow-wrap:break-word}
 .pp .box input[type=date]{width:100%;max-width:100%;appearance:none}
@@ -160,11 +167,11 @@
 }
 
 /* Chef conversation */
-.chefLink{border-radius:24px;padding:9px 14px;background:#144638;color:white;min-height:44px;white-space:nowrap}
-.chefLink:hover{background:#106b53;color:white}
+.pp .chefLink{flex:none;min-width:44px;border-radius:24px;padding:9px 14px;background:var(--saffron);color:var(--ink);min-height:44px;white-space:nowrap}
+.chefLink:hover{background:#ffbe54;color:var(--ink)}
 @media(min-width:941px) and (max-width:1300px){.ppHead .storeName{display:none}.pp .ppHead nav{gap:0}.pp .ppHead nav button{padding-inline:8px}}
 @media(max-width:470px),(min-width:941px) and (max-width:1060px){
- .chefLink span{display:none}.chefLink{padding:0;width:44px}.ppHead .ppWrap{gap:4px}
+ .chefLink span{display:none}.pp .chefLink{padding:0;width:44px}.ppHead .ppWrap{gap:4px}
 }
 @media(max-width:348px){.pp .ppBrand .logo{width:114px}.pp .ppUser{gap:3px}.pp .languages{max-width:106px}}
 .chefView{background:var(--paper);height:100dvh;display:flex;flex-direction:column;overflow:hidden;overflow-wrap:anywhere}
@@ -176,39 +183,39 @@
 .chefBar button,.chefPortrait button{border:1px solid var(--line);border-radius:30px}
 .chefBar [data-chef=clear]{padding:0 15px}
 .chefView #content.chefRoom{margin:0 auto 4dvh;padding:0;display:grid;grid-template-columns:34fr 66fr;min-height:0;flex:1;max-height:850px;gap:16px;outline:none}
-.chefPortrait{background:radial-gradient(ellipse 80% 49% at 50% 40%,#357962,#154b3c 68%,#113e32);border-radius:30px;display:flex;flex-direction:column;justify-content:center;color:white;align-items:center;position:relative;min-width:0;text-align:center}
+.chefPortrait{background:radial-gradient(ellipse 80% 49% at 50% 40%,#785b39,#493622 68%,#31271b);border-radius:30px;display:flex;flex-direction:column;justify-content:center;color:white;align-items:center;position:relative;min-width:0;text-align:center}
 .chefPortrait h1,.chefChat h2{font:500 clamp(28px,3vw,42px)/1.16 Fraunces,system-ui,sans-serif;letter-spacing:-.035em;margin:12px 0}
 .chefProfile{max-width:90%;padding-bottom:24px}
 .chefProfile p{font-size:16px;color:#fff;max-height:3em;overflow:auto}
-.chefProfile small{display:block;color:#c8e5d7;margin-top:4px;font-weight:550;font-size:13px}
+.chefProfile small{display:block;color:#eadfce;margin-top:4px;font-weight:550;font-size:13px}
 .chefPortrait button{position:absolute;right:14px;top:14px;border-color:#ffffff60;color:#fff}
-.chefLive{display:inline-flex;align-items:center;gap:7px;color:#ffcd9d;font-weight:650;font-size:14px}
+.chefLive{display:inline-flex;align-items:center;gap:7px;color:#ffd27f;font-weight:650;font-size:14px}
 .chefLive i{width:8px;height:8px;background:currentColor;border-radius:50%}
 #chefStage{width:100%;height:50%;display:grid;place-items:center;min-height:0;touch-action:none}
 #chefStage canvas{display:block;width:100%;height:100%;min-width:0;min-height:0;cursor:grab}
-.chefChat{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line);border-radius:30px;background:#fffefa;box-shadow:0 8px 32px #143b3006}
+.chefChat{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--line);border-radius:30px;background:#fffefa;box-shadow:0 8px 32px #271d1008}
 #chefLog{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,36px);border-radius:24px;scrollbar-width:thin}
 #chefGreet{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:490px}
 #chefGreet p{font-size:17px;line-height:1.55;color:var(--muted)}
 .chefCompose{padding:0 clamp(16px,2.7vw,32px) 16px}
 #chefPrompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-#chefPrompts button,.chefTools button,.chefTools summary{padding:8px 14px;border-radius:24px;border:1px solid #d5e2da;color:var(--pine);text-align:left;font-size:14px;font-weight:600;cursor:pointer}
-#chefPrompts button:hover,.chefTools button:hover,.chefTools summary:hover{background:#e5f1e9;border-color:#accabb}
-#chefForm{display:flex;align-items:center;gap:6px;background:white;padding:8px;border-radius:22px;border:1px solid #b5ccc2;box-shadow:0 4px 12px #17433709}
-#chefForm:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #9bccba}
+#chefPrompts button,.chefTools button,.chefTools summary{padding:8px 14px;border-radius:24px;border:1px solid #e7dac7;color:var(--charcoal);text-align:left;font-size:14px;font-weight:600;cursor:pointer}
+#chefPrompts button:hover,.chefTools button:hover,.chefTools summary:hover{background:var(--glow);border-color:#c9a062}
+#chefForm{display:flex;align-items:center;gap:6px;background:white;padding:8px;border-radius:22px;border:1px solid #d8c6ac;box-shadow:0 4px 12px #3b2a160b}
+#chefForm:focus-within{border-color:var(--action);box-shadow:0 0 0 2px #e9b358}
 #chefInput{flex:1;min-width:0;padding:0 5px;margin:0;border:0;outline:none;border-radius:0;box-shadow:none}
-#chefForm button{border-radius:16px;background:var(--pine);color:white}
-#chefForm [data-chef=mic]{background:#ffb684;color:var(--ink)}
-#chefForm [data-chef=mic]:hover{background:#ffa265}
+#chefForm button{border-radius:16px;background:var(--charcoal);color:white}
+#chefForm [data-chef=mic]{background:var(--saffron);color:var(--ink)}
+#chefForm [data-chef=mic]:hover{background:#ffbe54}
 .chefBottom,.chefBottom label{display:flex;align-items:center;gap:6px;margin:0;color:var(--muted)}
 .chefBottom{justify-content:space-between;margin-top:6px}
 .chefBottom small{font-size:12px;text-align:right}
-.chefBottom select{border:0;background:transparent;font-size:14px;padding:0;cursor:pointer;color:var(--pine);font-weight:600}
+.chefBottom select{border:0;background:transparent;font-size:14px;padding:0;cursor:pointer;color:var(--charcoal);font-weight:600}
 #chefNotice{border-radius:15px;padding:12px 16px;background:#f7eee0;color:#5a3719;margin:8px 0;font-size:14px;max-height:26dvh;overflow:auto}
-#chefNotice button{padding:4px 12px;border-radius:22px;background:var(--pine);color:white;margin-top:8px}
+#chefNotice button{padding:4px 12px;border-radius:22px;background:var(--charcoal);color:white;margin-top:8px}
 #chefNotice [data-chef=cancel]{background:transparent;color:var(--ink)}
 .chefQuestion,.chefReply{width:fit-content;max-width:92%;font-size:16px;line-height:1.52}
-.chefQuestion{margin-left:auto;background:var(--pine);color:white;padding:12px 18px;border-radius:19px 19px 4px 19px}
+.chefQuestion{margin-left:auto;background:var(--charcoal);color:white;padding:12px 18px;border-radius:19px 19px 4px 19px}
 .chefReply{margin:18px 0 24px}
 .chefTurn:last-child .chefReply{margin-bottom:0}
 .chefReply small{display:block;color:var(--muted);font-weight:550;font-size:13px;margin-bottom:4px}
@@ -217,13 +224,13 @@
 .chefTools summary{padding-top:11px}
 .chefTools details{margin:0;padding:0;border:none}
 .chefTools details[open]{width:100%}
-.chefTools dl{margin:12px 0 0;background:#eef4ef;padding:6px 16px;border-radius:15px;font-size:14px}
+.chefTools dl{margin:12px 0 0;background:#f7f1e6;padding:6px 16px;border-radius:15px;font-size:14px}
 .chefTools dl div{display:flex;gap:12px;justify-content:space-between;padding:7px 0}
 .chefTools dd{text-align:right;margin:0;font-weight:650}
 @media(prefers-reduced-motion:no-preference){
  .chefTurn,.chefRoom{animation:appear .25s ease-out}
  .chefView:not([data-status=idle]) .chefLive i{animation:chefPulse 1.2s infinite alternate}
- @keyframes chefPulse{to{box-shadow:0 0 0 6px #ffd1a339}}
+ @keyframes chefPulse{to{box-shadow:0 0 0 6px #efab4139}}
 }
 @media(max-width:760px),(max-height:450px){
  .chefBar{min-height:64px;gap:6px}.chefBar .logo{width:128px}
@@ -278,20 +285,20 @@
 }
 @media(max-width:375px){#chefInput{padding:0 2px}}
 .chefPortrait button:hover{background:#ffffff14}
-.chefView[data-status=listening] [data-chef=mic]{outline:3px solid var(--pine)}
+.chefView[data-status=listening] [data-chef=mic]{outline:3px solid var(--charcoal)}
 .chefTools summary{font-size:13px;line-height:1.4}
 .chefView .chefTools>details:not([open]) summary{padding-inline:10px}
 .chefTools dl{overflow-wrap:anywhere}
 
 /* Opt-in conversation controls keep an immediate stop within thumb reach. */
 #chefGreet small{display:block;font-size:12px;color:var(--muted);margin-top:16px}
-.chefBottom [data-chef=talk]{padding:7px 12px;border-radius:18px;background:#e6f1e8;color:var(--pine);font-weight:650}
+.chefBottom [data-chef=talk]{padding:7px 12px;border-radius:18px;background:#faebcf;color:var(--charcoal);font-weight:650}
 .chefBottom [data-chef=talk][aria-pressed=true]{background:#fee5da;color:#912f1b}
 .chefView.hands #chefPrompts{display:none}
-#chefDuplex{display:flex;gap:10px;align-items:center;color:var(--pine);min-height:52px;font-weight:650;font-size:14px}
-#chefDuplex [data-chef=interrupt]{margin-left:auto;border:1px solid #a9cbbd;padding:8px 12px;border-radius:22px}
+#chefDuplex{display:flex;gap:10px;align-items:center;color:var(--charcoal);min-height:52px;font-weight:650;font-size:14px}
+#chefDuplex [data-chef=interrupt]{margin-left:auto;border:1px solid #d2be97;padding:8px 12px;border-radius:22px}
 .speechBars{display:inline-flex;gap:3px;align-items:center;width:32px;height:26px;justify-content:center}
-.speechBars i{background:var(--green);border-radius:5px;width:3px;height:6px}
+.speechBars i{background:var(--action);border-radius:5px;width:3px;height:6px}
 .speechBars i:nth-child(even){height:14px;animation-delay:-.3s}
 .speechBars i:nth-child(3){height:20px;animation-delay:-.5s}
 @media(prefers-reduced-motion:no-preference){
@@ -313,21 +320,21 @@
 
 /* The portrait is lit from the same side as the restaurant window. */
 .chefView #content.chefRoom{grid-template-columns:41fr 59fr}
-.chefPortrait{background:#113a30;isolation:isolate;overflow:hidden;justify-content:flex-end}
+.chefPortrait{background:#28241e;isolation:isolate;overflow:hidden;justify-content:flex-end}
 .chefPortrait::before{content:"";position:absolute;inset:-5%;z-index:-1;background:center/cover url('__ROOM__');background-position:12% 48%;background-size:auto 153%;filter:blur(7px) brightness(.79) saturate(.86)}
 #chefStage{flex:1;height:auto;position:relative;overflow:hidden;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-.chefProfile{position:relative;width:100%;max-width:none;padding:4px 20px 34px;background:#113a30}
-.chefProfile::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:88px;background:linear-gradient(transparent,#113a30);pointer-events:none}
-.chefPortrait button{background:#0c291fc9;border:1px solid #ffffff80}
-.chefPortrait button:hover{background:var(--pine)}
+.chefProfile{position:relative;width:100%;max-width:none;padding:4px 20px 34px;background:#28241e}
+.chefProfile::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:88px;background:linear-gradient(transparent,#28241e);pointer-events:none}
+.chefPortrait button{background:#28241ec9;border:1px solid #ffffff80}
+.chefPortrait button:hover{background:var(--charcoal)}
 .chefPortrait h1{margin:8px 0}
 #chefStage[data-model=fallback] canvas{opacity:0}
 @media(max-width:760px){
  .chefPortrait{width:94%;height:clamp(156px,29dvh,264px);justify-content:flex-start;gap:0}
  #chefStage{height:100%;width:57%;flex:none}
- .chefProfile{padding:0 13px 0 8px;max-width:43%;height:100%;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#14382efe,#112e25f2)}
+ .chefProfile{padding:0 13px 0 8px;max-width:43%;height:100%;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#28241efe,#24201af2)}
  .chefProfile p{max-width:100%;text-overflow:ellipsis}
- .chefProfile::before{top:0;bottom:0;right:100%;left:auto;width:38px;height:100%;background:linear-gradient(90deg,transparent,#14382efe)}
+ .chefProfile::before{top:0;bottom:0;right:100%;left:auto;width:38px;height:100%;background:linear-gradient(90deg,transparent,#28241efe)}
  .chefPortrait h1{font-size:clamp(20px,5.8vw,25px)}
  .chefPortrait button{left:8px;right:auto;top:8px}
 }
@@ -342,9 +349,9 @@
  .chefPortrait [data-chef=expand]{display:grid;place-items:center;left:auto;right:8px}
  .largeChef .chefPortrait{height:min(46dvh,435px)}
  .largeChef #chefStage{width:100%}
- .largeChef .chefProfile{position:absolute;inset:auto 0 0;max-width:none;height:auto;padding:24px 10px 10px;background:linear-gradient(transparent,#0c291fe8);align-items:center;pointer-events:none}
+ .largeChef .chefProfile{position:absolute;inset:auto 0 0;max-width:none;height:auto;padding:24px 10px 10px;background:linear-gradient(transparent,#221d17ee);align-items:center;pointer-events:none}
  .largeChef .chefProfile::before,.largeChef .chefProfile h1,.largeChef .chefProfile p,.largeChef .chefProfile small,.chefView.largeChef #chefPrompts{display:none}
- .largeChef .chefLive{color:white;margin:0;background:#113a30ed;border-radius:24px;padding:5px 12px}
+ .largeChef .chefLive{color:white;margin:0;background:#28241eed;border-radius:24px;padding:5px 12px}
  .largeChef:has(#chefNotice:not([hidden])) .chefPortrait{height:min(30dvh,280px)}
 }
 @media(max-height:675px) and (min-height:521px){
@@ -354,15 +361,15 @@
  .largeChef .chefLive{animation:appear .24s ease-out}
 }
 
-.revCard{background:var(--pine,#14392f);color:#fffaf0;border-radius:20px;padding:16px 18px;margin:8px 0 10px;max-width:480px;font-size:14px;font-variant-numeric:tabular-nums}
-.revCard figcaption{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:13px;color:#e6eee8;font-weight:550;padding-bottom:6px}
-.revCard figcaption strong{display:block;font:540 clamp(26px,6vw,36px)/1.15 Fraunces,serif;letter-spacing:-.03em;color:#ffce9a;margin:2px 0;overflow-wrap:anywhere}
+.revCard{background:var(--charcoal);color:#fffaf0;border-radius:20px;padding:16px 18px;margin:8px 0 10px;max-width:480px;font-size:14px;font-variant-numeric:tabular-nums}
+.revCard figcaption{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:13px;color:#f4ead9;font-weight:550;padding-bottom:6px}
+.revCard figcaption strong{display:block;font:540 clamp(26px,6vw,36px)/1.15 Fraunces,serif;letter-spacing:-.03em;color:#ffcf78;margin:2px 0;overflow-wrap:anywhere}
 .revLine{display:grid;grid-template-columns:minmax(48px,28%) minmax(24px,1fr) minmax(57px,auto);gap:9px;align-items:center;min-height:25px;font-size:13px;overflow-wrap:anywhere}
 .revLine i{height:8px;border-radius:6px;background:#ffffff25}
 .revLine .revNone{background:repeating-linear-gradient(120deg,#ffffff32 0 2px,transparent 2px 6px)}
-.revLine b{display:block;height:100%;background:#ffba7e;border-radius:6px;transform-origin:left}
+.revLine b{display:block;height:100%;background:#f6b544;border-radius:6px;transform-origin:left}
 .revLine strong{text-align:right;font-weight:600}
-.revCard summary{cursor:pointer;padding:12px 0;color:#ffce9a}
+.revCard summary{cursor:pointer;padding:12px 0;color:#ffcf78}
 @media(prefers-reduced-motion:no-preference){
  .revLine b{animation:salesIn .48s cubic-bezier(.24,.65,.2,1) both}
  @keyframes salesIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -374,7 +381,7 @@
 .hubNav,.tablePending,.serviceModes,.guestControls,.plateRow,.dishStep,#voiceOrder,.guestStage,#permission>div{display:flex;align-items:center;gap:10px}
 .hubNav,.tablePending,.guestControls,.plateRow{justify-content:space-between}
 .hubNav{min-height:74px;margin-bottom:8px}
-.hubNav .logo{width:clamp(105px,22vw,158px)}
+.hubNav .logo{width:clamp(120px,22vw,158px)}
 .hubNav select{width:auto;min-width:92px;margin:0 0 0 auto;font-size:16px;max-width:36%}
 .hubNav button,.serviceModes button,.diner button,.tableHub summary,.tableHub button,.scanField{min-height:44px;white-space:normal}
 .tableHub header{display:block;background:none;min-height:0;border:none;padding:12px 0 24px}
@@ -384,40 +391,40 @@
 .hubGrid .box{min-width:0;padding:clamp(17px,3vw,30px);border-radius:24px}
 .tableHub p,#checkOrder p{font-size:15px;color:var(--muted);line-height:1.5;margin:9px 0}
 .tableHub input,.diner input{font-size:16px}
-.tableHub summary{cursor:pointer;padding-top:13px;color:var(--pine);font-weight:650}
+.tableHub summary{cursor:pointer;padding-top:13px;color:var(--charcoal);font-weight:650}
 .tableHub .serviceModes{gap:8px;margin:14px 0;flex-direction:column}
 .serviceModes button{margin:0;border-radius:24px;min-height:49px}
 .tableHub .err,.diner [role=alert]{color:var(--danger)}
-.scanField{position:relative;background:#e4f1e9;color:var(--pine);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:650}
+.scanField{position:relative;background:var(--glow);color:var(--charcoal);border-radius:24px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:650}
 .scanField:focus-within{outline:3px solid var(--orange)}
 .scanField input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .tableQR{width:min(100%,340px);padding:5px;background:white;border-radius:12px;margin:16px auto}
 .tableQR svg{display:block;width:100%;height:auto}
 #issued,#handoff:not(:empty),#reviewTicket:not(:empty){border-top:1px solid var(--line);margin-top:20px}
 .dinerHost{position:sticky;top:10px;border-radius:25px;background:#fffefa;border:1px solid var(--line);padding:0 18px 16px;min-width:0}
-.guestStage{margin:0 -18px 0;background:linear-gradient(120deg,#68442f,#194a3b 58%,#0e392d);height:clamp(160px,28dvh,270px);border-radius:24px;overflow:hidden;color:white}
+.guestStage{margin:0 -18px 0;background:linear-gradient(120deg,#6c4826,#392f21 58%,#211f1b);height:clamp(160px,28dvh,270px);border-radius:24px;overflow:hidden;color:white}
 .guestStage #chefStage{width:52%;height:100%;flex:none}
 .guestStage #chefStage+div{min-width:0;padding:0 12px 0 0;max-height:95%;overflow:auto}
 .guestStage h1{font-size:clamp(21px,3vw,32px);margin:6px 0}
-.guestStage #place{font-weight:610;color:#ffd3b4;font-size:14px}
+.guestStage #place{font-weight:610;color:#ffcf78;font-size:14px}
 .guestStage #status{font-size:13px}
 .waiterTurn{margin:14px 0}
 #answer{font-size:16px;line-height:1.45}
 #question{margin:0 0 4px}
-#voiceOrder{border:1px solid #b9cec4;padding:5px;border-radius:32px;gap:6px;background:#fff}
+#voiceOrder{border:1px solid #dac7aa;padding:5px;border-radius:32px;gap:6px;background:#fff}
 #voiceOrder input{border:0;min-width:0;flex:1;padding:3px;box-shadow:none;margin:0}
-#voiceOrder button,.dishStep button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;padding:0;background:var(--pine);color:white;flex-shrink:0}
-#voiceOrder #talkMic{background:#ffb889;color:var(--ink)}
-.guestControls button{color:var(--pine);font-size:14px;gap:6px}
-.guestControls [aria-pressed=true][data-waiter=hands]{background:#e2f0e8;border-radius:22px;padding:6px 9px}
-#permission{padding:10px;background:#f1f4ed;border-radius:16px;margin:5px auto}
+#voiceOrder button,.dishStep button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;padding:0;background:var(--charcoal);color:white;flex-shrink:0}
+#voiceOrder #talkMic{background:var(--saffron);color:var(--ink)}
+.guestControls button{color:var(--charcoal);font-size:14px;gap:6px}
+.guestControls [aria-pressed=true][data-waiter=hands]{background:var(--glow);border-radius:22px;padding:6px 9px}
+#permission{padding:10px;background:#f8f1e6;border-radius:16px;margin:5px auto}
 #permission p{margin-bottom:10px}
 #guestNotice:empty{display:none}
 #staffReturn{margin-bottom:12px}
 .menuTop{margin:10px 0 16px}
 #warning,#guestNotice{font-size:14px;line-height:1.5;color:var(--muted);margin-top:7px}
 #dishList,#checkOrder{padding:0 clamp(12px,2vw,22px);border-radius:22px;background:#fffefa;border:1px solid var(--line)}
-#checkOrder{padding-block:20px;margin-bottom:22px;background:#e8f1e9;scroll-margin:12px 0 96px}
+#checkOrder{padding-block:20px;margin-bottom:22px;background:#fcf1da;scroll-margin:12px 0 96px}
 .plateRow{border-bottom:1px solid var(--line);padding:10px 0;min-height:50px;gap:6px}
 .plateRow:last-child{border:none}
 .plateRow>button{display:block;flex:1;text-align:left;min-width:0;padding:4px 0}
@@ -425,8 +432,8 @@
 .plateRow small{font-size:14px}
 .plateRow small svg{vertical-align:middle}
 .dishStep{gap:6px}
-.dishStep button{background:#e2f1e7;color:var(--pine)}
-.dishStep button:hover{color:white;background:var(--pine)}
+.dishStep button{background:var(--glow);color:var(--charcoal)}
+.dishStep button:hover{color:white;background:var(--charcoal)}
 .dishStep strong{min-width:18px;text-align:center}
 #cartBar{position:fixed;bottom:0;left:0;right:0;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:#fffefaf5;border-top:1px solid var(--line);z-index:4;text-align:center}
 #cartBar button{max-width:510px;min-height:52px;border-radius:28px;margin:0;font-size:16px}
@@ -451,8 +458,8 @@
 }
 
 .skip:not(:focus){clip-path:inset(50%);pointer-events:none}
-#chefGreet [data-chef=tables]{align-self:flex-start;font-weight:600;min-height:44px;padding:7px 13px;border:1px solid #cedecc;border-radius:25px;color:var(--pine);margin-top:12px}
-.menuNumber{display:inline-block;text-align:center;min-width:24px;padding:2px 5px;border-radius:7px;margin-right:7px;vertical-align:2px;background:#eef0e8;font-size:13px;color:var(--pine)}
+#chefGreet [data-chef=tables]{align-self:flex-start;font-weight:600;min-height:44px;padding:7px 13px;border:1px solid #deceae;border-radius:25px;color:var(--charcoal);margin-top:12px}
+.menuNumber{display:inline-block;text-align:center;min-width:24px;padding:2px 5px;border-radius:7px;margin-right:7px;vertical-align:2px;background:#f4eddb;font-size:13px;color:var(--charcoal)}
 @media(max-width:760px){
  .revCard{padding:11px 14px}
  .revLine{min-height:22px}
@@ -462,4 +469,12 @@
  .revCard{padding:9px 11px;border-radius:14px}
  .revLine{font-size:12px;min-height:20px}
  .revCard figcaption strong{font-size:23px}
+}
+
+/* Keep native language pickers while giving the closed controls a full touch target in WebKit. */
+@media (forced-colors:none){
+ #language,#chefLang,#guestLang{
+  appearance:none;height:44px;padding-inline:9px 24px;min-width:90px;
+  background: #fffefa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1.5 5 5 5-5' fill='none' stroke='%23534e45' stroke-width='1.5'/%3E%3C/svg%3E") right 8px center no-repeat;
+ }
 }

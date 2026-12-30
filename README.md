@@ -1,13 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/platepulse-light.svg">
-  <img src="docs/brand/platepulse.svg" alt="PlatePulse" width="205">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/kesarbell-light.svg">
+  <img src="docs/brand/kesarbell.svg" alt="KesarBell" width="205">
 </picture>
 
-# PlatePulse · AI Restaurant Profit Doctor
+# KesarBell · AI Restaurant Profit Doctor
 
 [Open the workspace](https://jaymin2969.github.io/ladlio/) · [Read the research](RESEARCH.md) · [Get the logo files](docs/brand)
 
-What did we keep after a busy shift? Which dishes made money? How much rice should we buy tomorrow? PlatePulse connects the figures behind those decisions in a free, single-browser workspace.
+What did we keep after a busy shift? Which dishes made money? How much rice should we buy tomorrow? KesarBell connects the figures behind those decisions in a free, single-browser workspace.
 
 ## Owner tools
 
@@ -27,7 +27,7 @@ Tap the chef hat, check the restaurant name and choose English, हिन्द�
 - Ask “Which dish sold most today?”, then “उसका मार्जिन कितना है?” or “એનું માર્જિન કેટલું છે?” The chef remembers the selected item, date range and relevant channel within the open chat. Use **Clear chat** to start over. Leaving clears the conversation.
 - Questions can cover sales, estimated profit, shift costs, waste, bookings, stock, tomorrow’s prep, receipts, channel fees, cash, UPI, bills and saved dish checks. Try “આજે રોકડમાં કેટલો તફાવત છે?” or “आज कितनी बिक्री हुई?” Use **Check the numbers** to inspect the inputs. Missing dates and cost records affect estimates.
 - Language matching, date parsing, supported follow-ups and arithmetic run locally. Names work best as entered. The chef is a read-only restaurant assistant with a limited set of calculations. It can misunderstand speech or a filter. Check the dates, dish and channel before relying on a figure. Ask one question at a time. The default period for financial questions is the selected period or the last seven days. Weeks start on Monday. ISO date ranges can span up to 90 days. Payout checks use reconciled sales only. Daily closes provide a separate sales fallback when there are no item sales for that period.
-- Tap the microphone for one question. The chef prefers available on-device recognition. [Browser speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may require internet access and may send audio to the browser provider. PlatePulse asks before using that fallback. Type to keep the question local. PlatePulse saves no audio or chat transcript.
+- Tap the microphone for one question. The chef prefers available on-device recognition. [Browser speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) may require internet access and may send audio to the browser provider. KesarBell asks before using that fallback. Type to keep the question local. KesarBell saves no audio or chat transcript.
 - For a short conversation, select your preferred voice, choose **Hands-free**, then confirm **Start talking**. After a reply, the chef waits half a second and listens for the next question. Some browsers require another tap. **My turn** interrupts a spoken answer. Say “repeat”, “फिर से बताओ” or “ફરી કહો” to hear it again. Say “stop”, “रुक जाओ” or “બસ” when listening, or tap **End chat** any time. Hands-free mode stops on silence, an error, a tab change, a language change, five questions or two minutes. **Clear chat** also erases the visible conversation.
 - Speech recognition waits briefly for final corrections. If the browser returns only a draft, check the words before tapping Send. Short spoken summaries use the same figures as the detailed reply. Incomplete costs can make estimated profit misleading.
 - On a phone, use the expand button to enlarge the chef. Drag the portrait or use **Rotate chef** to turn it. The [3D chef](assets/) blinks, nods and gestures during speech. Reduced motion keeps the pose still. Without WebGL 2 a still portrait replaces the live model.
@@ -72,9 +72,13 @@ Guest orders allow up to 20 distinct dishes and 12 portions per dish. The tablet
 
 **Sales → Import CSV** also accepts a completed Petpooja-style JSON invoice or array of such invoices. [Example](examples/invoice.json) uses a menu dish in the sample workspace. Provide orderID, created_on, order_type, discount_total, and OrderItem entries with name, quantity, price and optional total. Prices and totals must be before tax and seller discounts. Staff must review each order, discounts, fees and receipts before using the result. Tokens and customer fields are not required. Do not include them. The parser allocates the order discount across lines, ignores additional charges and starts fees at zero. No live POS connection is implied. [Reference review](REFERENCES.md).
 
+## KesarBell identity
+
+The mark combines three saffron petals with a restaurant service bell. Use the [charcoal wordmark](docs/brand/kesarbell.svg) on light backgrounds and the [ivory wordmark](docs/brand/kesarbell-light.svg) on dark ones. The [brand directory](docs/brand) includes matching transparent PNGs, standalone symbols, an app icon and the link preview. Run `npm run build` to regenerate them.
+
 ## Data and limits
 
-The public name is PlatePulse. The original Ladlio URL and browser storage key remain in place for continuity. An unrelated [restaurant feedback product](https://khecharisoft.com/platepulse-home.html) uses the same name. Obtain appropriate name clearance before a commercial launch.
+KesarBell keeps the original site address, local data keys and QR format. Existing restaurants, language settings, backups and table sessions continue to work. The brand has not been formally cleared for commercial trademark use.
 
 The static site needs no application server, subscription, external AI, login or developer laptop. It does not send restaurant records to a backend. One restaurant is stored in browser local storage. Anyone with access to the profile, or scripts on the same web origin, may be able to read it. Use aliases and avoid sensitive information. Use a dedicated web origin and access controls for sensitive deployments. Keep backups private. Clearing site storage or using private browsing can erase the data.
 

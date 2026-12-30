@@ -3,7 +3,7 @@ import jsQR from 'jsqr'
 import {icon} from './icons.js'
 import {publicMenu,makeInvite,reviewCode,acceptCode} from './table.js'
 
-export const lockKey='platepulse.table.handoff'
+import {lockKey} from './storage.js'
 export function activeTablet(){
  try{return JSON.parse(sessionStorage.getItem(lockKey))}catch{return null}
 }
@@ -31,7 +31,7 @@ async function readPhoto(file){
 export function showService({a,demo,esc,logo,go,save,begin}){
  const menu=publicMenu(a),shell=document.getElementById('shell')
  const $=id=>document.getElementById(id)
- document.documentElement.lang='en';document.title='Table service · PlatePulse'
+ document.documentElement.lang='en';document.title='Table service · KesarBell'
  const active=()=>a.tableInvites?.filter(t=>t.expires>Date.now())||[]
  const busy=n=>a.orders.some(o=>o.label.toLowerCase()==='table '+n)
  const cash=v=>new Intl.NumberFormat('en-IN',{currency:menu.currency,style:'currency',minimumFractionDigits:0,maximumFractionDigits:2}).format(v)
@@ -58,7 +58,7 @@ export function showService({a,demo,esc,logo,go,save,begin}){
  <h2>Receive an order</h2>
  <p>Take a photo of the QR on the guest’s phone or paste their order code. Review the items before sending them to the kitchen.</p>
  <label class="scanField">${icon('ScanLine',21)} Scan order photo<input type="file" id="scanOrder" accept="image/*" capture="environment"></label>
- <form id="receive"><label>Guest order code<input id="returnCode" placeholder="PP1.…" autocomplete="off" maxlength="910" required></label>
+ <form id="receive"><label>Guest order code<input id="returnCode" placeholder="Paste the order code" autocomplete="off" maxlength="910" required></label>
  <button type="submit" class="secondary wide">Review order</button></form>
  <div id="reviewTicket"></div>
  <div id="issued"></div>
@@ -147,7 +147,7 @@ export function showService({a,demo,esc,logo,go,save,begin}){
      })
     }
    }else if(action==='phone'){
-    if(location.protocol==='file:')throw Error('Open PlatePulse on GitHub Pages to share a link.')
+    if(location.protocol==='file:')throw Error('Open KesarBell on GitHub Pages to share a link.')
     if(active().some(t=>t.table===table))throw Error('Revoke the previous link for this table before issuing another.')
     const {invite,fragment}=await makeInvite(a,table,Date.now(),demo)
     if(!alive||Number($('tableNumber').value)!==table)return

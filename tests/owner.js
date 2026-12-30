@@ -29,7 +29,15 @@ try{
  await p.goto(base,{timeout:100000})
  await loc('#plateTotal').waitFor()
  assert.equal(await loc('#plateTotal').innerText(),'₹75.35')
+ const checkHeader=async()=>{
+  assert.ok((await p.title()).endsWith(' · KesarBell'))
+  assert.ok(await loc('.ppBrand img[alt="KesarBell"]').evaluate(img=>img.naturalWidth>0))
+  assert.ok((await loc('.chefLink').boundingBox()).width>=44)
+  if(width>940)assert.ok(await loc('.ppHead nav span,.chefLink span').evaluateAll(labels=>
+   labels.every(label=>label.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(label).lineHeight)))))
+ }
  await screen('owner')
+ await checkHeader()
  console.log(width,'dish rendered, WebGL',await loc('#plateArt canvas').count())
  await go('explode');await go('mode-direct')
  assert.equal(await loc('#plateTotal').innerText(),'₹170')
@@ -47,6 +55,7 @@ try{
   await loc('#language').selectOption(l)
   assert.equal(await loc('html').getAttribute('lang'),l)
   await screen(l)
+  await checkHeader()
  }
  await loc('#language').selectOption('en')
  if(![390,320,1440].includes(width)){await p.close();continue}
@@ -71,6 +80,7 @@ try{
  assert.equal(await loc('#trend').count(),1)
  await go('tab-more')
  const [download]=await Promise.all([p.waitForEvent('download'),go('backup')])
+ assert.match(download.suggestedFilename(),/^kesarbell-.*\.json$/)
  const backup=await download.path()
  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
  await p.context().setOffline(true)

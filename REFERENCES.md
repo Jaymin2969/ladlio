@@ -1,12 +1,12 @@
-# PlatePulse engineering references
+# KesarBell engineering references
 
 Reviewed on 30 December 2026. This is a reference inventory for development, separate from the [owner research](RESEARCH.md). We implemented the calculations, workflows, brand and procedural 3D scenes in this repository. We did not incorporate code, pretrained agents, prompts, art or third-party models from the suggested hospitality projects.
 
 ## Source files inspected
 
-- [OpenKitchen recipe math](https://github.com/clawnify/OpenKitchen/blob/main/src/server/domain/food-cost.ts) uses yield quantities and a cycle check for nested recipes. PlatePulse keeps a single ingredient list per portion. Convert yield losses to the purchased quantity consumed before setting the recipe.
-- [Open Pantry unit costing](https://github.com/Open-Pantry-Tech/food-cost-calculator/blob/main/src/foodCost.js) illustrates pack, yield and tax-exclusive inputs. PlatePulse checks that the invoice unit matches the stock unit and calculates received quantities and unit prices from pack size.
-- [The ERPNext adapter](https://github.com/efeone/petpooja_integration/blob/develop/petpooja_integration/api/api.py) uses a properties object with order and item fields. PlatePulse reads a restricted subset from a local file. Its parser never authenticates to Petpooja or ERPNext. Test with a redacted merchant export before operational use.
+- [OpenKitchen recipe math](https://github.com/clawnify/OpenKitchen/blob/main/src/server/domain/food-cost.ts) uses yield quantities and a cycle check for nested recipes. KesarBell keeps a single ingredient list per portion. Convert yield losses to the purchased quantity consumed before setting the recipe.
+- [Open Pantry unit costing](https://github.com/Open-Pantry-Tech/food-cost-calculator/blob/main/src/foodCost.js) illustrates pack, yield and tax-exclusive inputs. KesarBell checks that the invoice unit matches the stock unit and calculates received quantities and unit prices from pack size.
+- [The ERPNext adapter](https://github.com/efeone/petpooja_integration/blob/develop/petpooja_integration/api/api.py) uses a properties object with order and item fields. KesarBell reads a restricted subset from a local file. Its parser never authenticates to Petpooja or ERPNext. Test with a redacted merchant export before operational use.
 
 ## Repository and licence screen
 

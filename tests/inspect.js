@@ -13,6 +13,8 @@ try{
  await p.locator('[data-tool=ops]').first().click()
  await p.evaluate(()=>document.fonts.ready)
  console.log(width,await p.title(),await p.evaluate(()=>[document.documentElement.scrollWidth,document.querySelectorAll('button').length]))
+ const logo=p.locator('img.logo:visible')
+ if(await logo.count()!==1||await logo.getAttribute('alt')!=='KesarBell')issues.push([width,'missing workspace logo'])
  await p.screenshot({path:out+'/'+width+'.png',fullPage:true})
  if(width===390||width===1440){
   await p.evaluate(axe.source)

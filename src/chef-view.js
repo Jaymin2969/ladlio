@@ -179,7 +179,7 @@ export function showChef({a,demo,range,back,tables,stale,esc,logo}){
   $('chefPrompts').innerHTML=prompts(last).map(line=>`<button type="button" data-chef="prompt">${translate(line,lang)}</button>`).join('')
  }
  function refresh(){
-  document.documentElement.lang=lang;document.title=t('title')+' · PlatePulse'
+  document.documentElement.lang=lang;document.title=t('title')+' · KesarBell'
   $('chefLang').value=lang;input.placeholder=t('placeholder')
   for(const el of view.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t)
   for(const el of view.querySelectorAll('[data-label]')){

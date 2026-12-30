@@ -1,5 +1,6 @@
 import {changeCart,orderCode,parseTurn,subtotal} from './table.js'
-import {lockKey,pinCheck,qrImage} from './table-service.js'
+import {lockKey} from './storage.js'
+import {pinCheck,qrImage} from './table-service.js'
 import {chefPortrait} from './chef-portrait.js'
 import {speaker,microphone} from './chef-audio.js'
 import {labels,translate} from './chef-view.js'

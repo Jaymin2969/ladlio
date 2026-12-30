@@ -106,7 +106,7 @@ export function readCSV(a,raw){
 export const currencies=['INR','USD','EUR','GBP','AUD','CAD','SGD','AED','ZAR','BRL','PHP','MYR','NZD']
 export const collections=['stock','menu','sales','shifts','buy','waste','expenses','bookings','orders']
 export function validate(a){
- const ok=b=>{if(!b)throw Error('Invalid Ladlio backup. Use a full, unedited JSON export.')}
+ const ok=b=>{if(!b)throw Error('Invalid KesarBell backup. Use a full, unedited JSON export.')}
  const num=(v,positive=false)=>ok(typeof v==='number'&&Number.isFinite(v)&&v>=(positive?.000001:0)&&v<=1e15)
  const str=(v,n=160)=>ok(typeof v==='string'&&v.trim()&&v.length<=n)
  ok(a?.version===1&&currencies.includes(a.currency));str(a.name,60)
