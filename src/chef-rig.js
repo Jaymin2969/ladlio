@@ -1,5 +1,6 @@
 import {Euler,Matrix4,Quaternion,Vector3} from 'three'
-import {facialPose,gesture} from './chef-motion.js'
+import {createHead} from './chef-head.js'
+import {attention,facialPose,gesture} from './chef-motion.js'
 const v=(...args)=>new Vector3(...args)
 const q=()=>new Quaternion()
 const point=b=>b.getWorldPosition(v())
@@ -50,16 +51,15 @@ function armRig(bones,pivot,side){
  }
 }
 
-export function actor(model,pivot){
+export function actor(model,pivot,atlas){
  model.updateMatrixWorld(true)
  const bones={}
- let face
  model.traverse(o=>{
   if(o.isBone)bones[o.name]=o
   if(!o.isSkinnedMesh)return
   o.frustumCulled=false
   const skin=o.material.name==='face'
-  if(skin)face=o
+  if(skin)o.visible=false
   else{
    // Body and head came from one mesh. Empty face targets on the coat waste GPU bandwidth.
    o.geometry.morphAttributes={}
@@ -78,17 +78,22 @@ export function actor(model,pivot){
   return (angles,speed)=>bone.quaternion.slerp(inverse.clone().multiply(angles).multiply(bind),speed)
  }
  const head=aim(bones.Head),neck=aim(bones.Neck),torso=aim(bones.Spine2)
- const eyes=[aim(bones.LEye),aim(bones.REye)]
- let lastSound=-1
- const targets=face.morphTargetInfluences,index=face.morphTargetDictionary
- return (t,dt,mode,elapsed,audio,snap=false)=>{
+ // Attach the new skull in bind space; the original shoulder and finger rig
+ // stays independent of the facial topology and portrait texture.
+ const {root,pose}=createHead(atlas)
+ root.position.set(0,1.534,-.048)
+ root.scale.setScalar(.00047)
+ pivot.add(root);bones.Head.attach(root)
+ let lastSound=-1,look=0,pitch=0
+ const smooth={}
+ return (t,dt,mode,elapsed,audio,snap=false,x=0,y=0)=>{
   const blend=rate=>snap?1:1-Math.exp(-dt*rate)
   const speaking=mode==='speaking',listening=mode==='listening'||mode==='next',thinking=mode==='loading'
   const energy=audio?.energy||0
   const weights=facialPose(t,mode,elapsed,audio||{})
   for(const [name,value] of Object.entries(weights)){
-   const i=index[name]
-   if(i!=null)targets[i]+=(value-targets[i])*blend(name.startsWith('mouth_')||name.includes('Blink')?44:12)
+   const old=smooth[name]||0
+   smooth[name]=old+(value-old)*blend(name.startsWith('mouth_')||name.includes('Blink')?44:12)
   }
   if(speaking&&energy>.045)lastSound=t
   if(!speaking)lastSound=-1
@@ -98,9 +103,12 @@ export function actor(model,pivot){
   const breath=Math.sin(t*1.57)
   torso(turn(.012*breath+(listening?.042:0),.027*Math.sin(t*.91),.007*breath),blend(5))
   neck(turn(-.009*breath,.015*Math.sin(t*.94),listening?.04:0),blend(6))
-  head(turn(emphasis+nod+(thinking?.065:-.014),.046*Math.sin(t*1.15)+(thinking?-.065:0),.022*Math.sin(t*1.54)+(listening?.059:0)),blend(10))
-  const glance=Math.sin(t*2.49)>.93?.045:0
-  for(const eye of eyes)eye(turn(-emphasis*.53+(thinking?.055:0),-.056*Math.sin(t*1.12)+glance,0),blend(24))
+  const focus=attention(x,y,mode)
+  head(turn(emphasis+nod+focus.tilt+(thinking?.055:-.014),focus.turn+.024*Math.sin(t*1.15)+(thinking?-.06:0),.018*Math.sin(t*1.54)+(listening?.05:0)),blend(7))
+  const glance=Math.sin(t*2.49)>.93?.035:0
+  look+=(focus.look-.035*Math.sin(t*1.12)+glance-look)*blend(19)
+  pitch+=(focus.pitch-emphasis*.53+(thinking?.055:0)-pitch)*blend(19)
+  pose(smooth,look,pitch)
   for(const pose of arms)pose(elapsed,talking?'speaking':'idle',energy,blend(7))
  }
 }

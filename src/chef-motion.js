@@ -62,3 +62,18 @@ export function approximate(shapes,ms){
  }
  return {weights,energy:Object.keys(weights).length?.6:0}
 }
+
+// A brief look at the pointer yields to eye contact during a conversation.
+export function attention(x,y,mode){
+ if(mode!=='idle'&&mode!=='ready')return {look:0,turn:0,tilt:0,pitch:0}
+ x=Math.min(1,Math.max(-1,x));y=Math.min(1,Math.max(-1,y))
+ return {look:.165*x,turn:.11*x,tilt:.055*y,pitch:.085*y}
+}
+
+export function articulation(w){
+ const jaw=clamp((w.mouth_aa||0)*1.7+(w.mouth_E||0)*.65+(w.mouth_O||0)*.92+
+  (w.mouth_U||0)*.32+(w.mouth_I||0)*.38+(w.mouth_KK||0)*.5+
+  (w.mouth_DD||0)*.32+(w.mouth_FF||0)*.24+(w.mouth_SS||0)*.27+
+  (w.mouth_RR||0)*.4+(w.mouth_TH||0)*.3+(w.mouth_CH||0)*.35+(w.mouth_nn||0)*.32)
+ return {jaw:jaw*(1-clamp(w.mouth_PP||0)),round:clamp(w.MouthPucker||0)}
+}
